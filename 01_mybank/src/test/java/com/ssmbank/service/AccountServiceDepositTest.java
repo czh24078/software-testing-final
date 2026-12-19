@@ -167,6 +167,9 @@ class AccountServiceDepositTest extends AccountServiceTestSupport {
     @Test
     @DisplayName("TC-DEP-013 柜台代办：customerId为空时跳过客户状态校验并记录柜台渠道")
     void deposit_counterChannel_withoutCustomerCheck_success() {
+        // 先冻结客户 1，验证柜台代办（customerId=null）确实跳过客户状态校验
+        setCustomerStatus(1L, 0);
+
         accountService.deposit(1L, new BigDecimal("500.00"), "COUNTER", "teller", null);
 
         assertAmount("26300.00", balanceOf(1L));

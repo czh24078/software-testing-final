@@ -42,7 +42,7 @@
 
 1. 进入 `01_mybank/src/main/resources/`，复制 `jdbc.properties.example` 为 `jdbc.properties` 并按本机 MySQL 修改账号密码；
 2. 导入老师提供的 `bank.sql` 创建 `bank` 数据库；
-3. 在 `01_mybank` 目录执行 `mvn clean package`；
+3. 在 `01_mybank` 目录执行 `mvn clean package -DskipTests` 构建部署 WAR（因 JUnit 中有 1 个按规格应失败的缺陷验证用例 TC-DEP-014，直接 `mvn package` 会因该用例中断）；如需运行单元测试用 `mvn test -Dmaven.test.failure.ignore=true`；
 4. 将 `target/bank.war` 部署到 Tomcat 11 的 `webapps/`，启动后访问：
    - 个人网银：http://localhost:8080/bank/login
    - 柜台管理：http://localhost:8080/bank/admin/login

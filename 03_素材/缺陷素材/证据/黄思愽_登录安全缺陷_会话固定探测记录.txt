@@ -1,0 +1,15 @@
+===== 一、登录成功后会话标识是否轮换 =====
+[客户登录] GET /bank/login -> HTTP 200; Set-Cookie=['JSESSIONID=8C9C852E6345695DE6FC40420AE52D19; Path=/bank; HttpOnly']
+[客户登录] POST /bank/login（携带登录前JSESSIONID） -> HTTP 302; Location=['/bank/index']; Set-Cookie=[]
+[客户登录] 登录前JSESSIONID=8C9C852E6345695DE6FC40420AE52D19
+[客户登录] 登录后JSESSIONID=8C9C852E6345695DE6FC40420AE52D19
+[客户登录] 会话标识是否变化：False
+[客户登录] 用原会话标识继续 GET /bank/index -> HTTP 200，响应字节数=7821，说明登录状态已绑定到原会话标识
+
+[管理端登录] GET /bank/admin/login -> HTTP 200; Set-Cookie=['JSESSIONID=9C26CAF2F8EAD14842878146588671AE; Path=/bank; HttpOnly']
+[管理端登录] POST /bank/admin/login（携带登录前JSESSIONID） -> HTTP 302; Location=['/bank/admin/index']; Set-Cookie=[]
+[管理端登录] 登录前JSESSIONID=9C26CAF2F8EAD14842878146588671AE
+[管理端登录] 登录后JSESSIONID=9C26CAF2F8EAD14842878146588671AE
+[管理端登录] 会话标识是否变化：False
+[管理端登录] 用原会话标识继续 GET /bank/admin/index -> HTTP 200，响应字节数=7591，说明登录状态已绑定到原会话标识
+

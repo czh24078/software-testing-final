@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
@@ -21,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class AccountServiceTransferTest extends AccountServiceTestSupport {
 
     private static final String ACCOUNT_1 = "6222020000000001";
+    private static final String ACCOUNT_2 = "6222020000000002";
     private static final String ACCOUNT_3 = "6222020000000003";
     private static final String ACCOUNT_4 = "6222020000000004";
 
@@ -29,11 +32,13 @@ class AccountServiceTransferTest extends AccountServiceTestSupport {
     void transfer_normal_success() {
         int beforeSourceTxn = txnCount(1L);
         int beforeTargetTxn = txnCount(3L);
+        BigDecimal beforeTotal = balanceOf(1L).add(balanceOf(3L));
 
         accountService.transfer(1L, ACCOUNT_3, new BigDecimal("1000.00"), "转账测试", "zhangwei", 1L);
 
         assertAmount("24800.00", balanceOf(1L));
         assertAmount("29600.50", balanceOf(3L));
+        assertEquals(0, beforeTotal.compareTo(balanceOf(1L).add(balanceOf(3L))));
         assertEquals(beforeSourceTxn + 1, txnCount(1L));
         assertEquals(beforeTargetTxn + 1, txnCount(3L));
 
@@ -45,6 +50,7 @@ class AccountServiceTransferTest extends AccountServiceTestSupport {
         assertEquals("WEB", outTxn.get("channel"));
         assertEquals("zhangwei", outTxn.get("operator"));
         assertEquals("转账测试", outTxn.get("remark"));
+        assertNotNull(outTxn.get("txn_no"));
 
         Map<String, Object> inTxn = latestTxn(3L);
         assertEquals("TRANSFER_IN", inTxn.get("txn_type"));
@@ -54,6 +60,8 @@ class AccountServiceTransferTest extends AccountServiceTestSupport {
         assertEquals("WEB", inTxn.get("channel"));
         assertEquals("zhangwei", inTxn.get("operator"));
         assertEquals("转账测试", inTxn.get("remark"));
+        assertNotNull(inTxn.get("txn_no"));
+        assertNotEquals(outTxn.get("txn_no"), inTxn.get("txn_no"));
     }
 
     @Test
@@ -278,5 +286,68 @@ class AccountServiceTransferTest extends AccountServiceTestSupport {
         assertEquals(ACCOUNT_3, outTxn.get("opposite_account_no"));
         assertEquals("学费", outTxn.get("remark"));
         assertEquals("学费", latestTxn(3L).get("remark"));
+    }
+
+    @Test
+    @DisplayName("TC-TRF-019 状态校验：转出账户已销户时转账被拒绝且不生成流水")
+    void transfer_closedSourceAccount_rejected() {
+        setAccountStatus(1L, 2);
+        int beforeSourceTxn = txnCount(1L);
+        int beforeTargetTxn = txnCount(3L);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> accountService.transfer(1L, ACCOUNT_3, new BigDecimal("100.00"), "销户转出", "zhangwei", 1L));
+
+        assertEquals("账户【6222020000000001】已销户，无法交易", ex.getMessage());
+        assertAmount("25800.00", balanceOf(1L));
+        assertAmount("28600.50", balanceOf(3L));
+        assertEquals(beforeSourceTxn, txnCount(1L));
+        assertEquals(beforeTargetTxn, txnCount(3L));
+    }
+
+    @Test
+    @DisplayName("TC-TRF-020 同客户多账户：账户1向账户2转账成功，内部转移不改变客户总资产")
+    void transfer_betweenSameCustomerAccounts_success() {
+        BigDecimal beforeTotal = balanceOf(1L).add(balanceOf(2L));
+
+        accountService.transfer(1L, ACCOUNT_2, new BigDecimal("500.00"), "同客户转存", "zhangwei", 1L);
+
+        assertAmount("25300.00", balanceOf(1L));
+        assertAmount("120500.00", balanceOf(2L));
+        assertEquals(0, beforeTotal.compareTo(balanceOf(1L).add(balanceOf(2L))));
+        assertEquals("TRANSFER_OUT", latestTxn(1L).get("txn_type"));
+        assertEquals("TRANSFER_IN", latestTxn(2L).get("txn_type"));
+        assertEquals(ACCOUNT_2, latestTxn(1L).get("opposite_account_no"));
+        assertEquals(ACCOUNT_1, latestTxn(2L).get("opposite_account_no"));
+    }
+
+    @Test
+    @DisplayName("TC-TRF-021 数据一致性：连续两笔转账余额链、流水快照与流水号唯一性正确")
+    void transfer_consecutiveTransactions_snapshotsAndUniqueTxnNo() {
+        accountService.transfer(1L, ACCOUNT_3, new BigDecimal("100.00"), "第一笔", "zhangwei", 1L);
+        accountService.transfer(1L, ACCOUNT_3, new BigDecimal("200.00"), "第二笔", "zhangwei", 1L);
+
+        assertAmount("25500.00", balanceOf(1L));
+        assertAmount("28900.50", balanceOf(3L));
+
+        Map<String, Object> outFirst = jdbc.queryForMap(
+                "SELECT txn_no, amount, balance_after FROM bank_transaction "
+                        + "WHERE account_id = 1 AND txn_type = 'TRANSFER_OUT' ORDER BY id DESC LIMIT 1 OFFSET 1");
+        Map<String, Object> outSecond = latestTxn(1L);
+        assertAmount("100.00", (BigDecimal) outFirst.get("amount"));
+        assertAmount("25700.00", (BigDecimal) outFirst.get("balance_after"));
+        assertAmount("200.00", (BigDecimal) outSecond.get("amount"));
+        assertAmount("25500.00", (BigDecimal) outSecond.get("balance_after"));
+        assertNotEquals(outFirst.get("txn_no"), outSecond.get("txn_no"));
+
+        Map<String, Object> inFirst = jdbc.queryForMap(
+                "SELECT txn_no, amount, balance_after FROM bank_transaction "
+                        + "WHERE account_id = 3 AND txn_type = 'TRANSFER_IN' ORDER BY id DESC LIMIT 1 OFFSET 1");
+        Map<String, Object> inSecond = latestTxn(3L);
+        assertAmount("100.00", (BigDecimal) inFirst.get("amount"));
+        assertAmount("28700.50", (BigDecimal) inFirst.get("balance_after"));
+        assertAmount("200.00", (BigDecimal) inSecond.get("amount"));
+        assertAmount("28900.50", (BigDecimal) inSecond.get("balance_after"));
+        assertNotEquals(inFirst.get("txn_no"), inSecond.get("txn_no"));
     }
 }

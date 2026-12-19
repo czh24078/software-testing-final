@@ -1,4 +1,4 @@
-JUnit 单元测试执行结果摘要
+JUnit 单元测试执行结果摘要（完善版测试方案）
 ========================================
 项目：东部银行管理系统（mybank）—— 存款及转账模块
 作者：蒋永康（组长，8002124266）
@@ -9,10 +9,23 @@ JUnit 单元测试执行结果摘要
 
 测试类统计
 ----------------------------------------
-AccountServiceDepositTest   （存款）  用例 14  通过 13  失败 1  异常 0  跳过 0  耗时 8.955 s
-AccountServiceTransferTest  （转账）  用例 18  通过 18  失败 0  异常 0  跳过 0  耗时 10.463 s
-合计                                  用例 32  通过 31  失败 1  异常 0  跳过 0  耗时 19.418 s
-通过率：31 / 32 = 96.88%
+AccountServiceDepositTest              （存款）    用例 16  通过 15  失败 1  异常 0  跳过 0  耗时 10.731 s
+AccountServiceTransferTest             （转账）    用例 21  通过 21  失败 0  异常 0  跳过 0  耗时 12.621 s
+AccountServiceTransferConcurrencyTest  （转账并发）用例 2   通过 2   失败 0  异常 0  跳过 0  耗时 1.528 s
+合计                                              用例 39  通过 38  失败 1  异常 0  跳过 0  耗时 24.880 s
+通过率：38 / 39 = 97.44%
+
+本轮相较初版新增/加强的测试点
+----------------------------------------
+- TC-DEP-013：先冻结客户 1，再以 customerId=null 柜台代办存款，真正验证“跳过客户冻结校验”
+- TC-DEP-015：账户 ID 为空被拒绝
+- TC-DEP-016：连续三笔存款余额与 balance_after 快照链一致
+- TC-TRF-001：补充双方余额总和守恒、流水号非空且互不相同断言
+- TC-TRF-019：转出账户已销户时转账被拒绝且无流水变化
+- TC-TRF-020：同客户多账户互转成功，客户总资产不变
+- TC-TRF-021：连续两笔转账余额快照链与流水号唯一性正确
+- TC-CONC-001：两账户反向转账并发 5 轮，升序加锁无死锁、余额守恒、流水号唯一
+- TC-CONC-002：5 线程同向转账并发，无丢失更新、余额与流水数量一致
 
 失败用例
 ----------------------------------------
@@ -28,5 +41,7 @@ AccountServiceTransferTest  （转账）  用例 18  通过 18  失败 0  异常
 ----------------------------------------
 surefire-reports/com.ssmbank.service.AccountServiceDepositTest.txt
 surefire-reports/com.ssmbank.service.AccountServiceTransferTest.txt
+surefire-reports/com.ssmbank.service.AccountServiceTransferConcurrencyTest.txt
 surefire-reports/TEST-com.ssmbank.service.AccountServiceDepositTest.xml
 surefire-reports/TEST-com.ssmbank.service.AccountServiceTransferTest.xml
+surefire-reports/TEST-com.ssmbank.service.AccountServiceTransferConcurrencyTest.xml

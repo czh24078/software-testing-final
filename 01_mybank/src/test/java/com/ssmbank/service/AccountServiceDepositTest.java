@@ -180,6 +180,37 @@ class AccountServiceDepositTest extends AccountServiceTestSupport {
     }
 
     @Test
+    @DisplayName("TC-DEP-015 无效等价类：账户ID为空时存款被拒绝")
+    void deposit_nullAccountId_rejected() {
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> accountService.deposit(null, new BigDecimal("100.00"), "WEB", "zhangwei", 1L));
+
+        assertEquals("账户 ID 不能为空", ex.getMessage());
+        assertAmount("25800.00", balanceOf(1L));
+    }
+
+    @Test
+    @DisplayName("TC-DEP-016 数据一致性：连续三笔存款累计余额与每条流水快照正确")
+    void deposit_multipleConsecutive_snapshotsCorrect() {
+        int beforeTxn = txnCount(1L);
+
+        accountService.deposit(1L, new BigDecimal("100.00"), "WEB", "zhangwei", 1L);
+        assertAmount("25900.00", balanceOf(1L));
+        assertAmount("25900.00", (BigDecimal) latestTxn(1L).get("balance_after"));
+
+        accountService.deposit(1L, new BigDecimal("200.50"), "WEB", "zhangwei", 1L);
+        assertAmount("26100.50", balanceOf(1L));
+        assertAmount("26100.50", (BigDecimal) latestTxn(1L).get("balance_after"));
+
+        accountService.deposit(1L, new BigDecimal("0.50"), "COUNTER", "teller", null);
+        assertAmount("26101.00", balanceOf(1L));
+        assertEquals(beforeTxn + 3, txnCount(1L));
+        Map<String, Object> txn = latestTxn(1L);
+        assertAmount("0.50", (BigDecimal) txn.get("amount"));
+        assertAmount("26101.00", (BigDecimal) txn.get("balance_after"));
+    }
+
+    @Test
     @DisplayName("TC-DEP-014 边界值（规格 BR-05）：存款金额最多两位小数，100.005元应被拒绝")
     void deposit_threeDecimalAmount_shouldReject() {
         // BR-05 要求金额最多两位小数；当前实现通过 AmountUtil.scale 四舍五入为 100.01 后入账，

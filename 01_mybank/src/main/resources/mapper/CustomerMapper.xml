@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ssmbank.mapper.CustomerMapper">
+
+    <sql id="baseColumns">
+        id, username, password, real_name, id_card, phone, email, address, status, created_at, updated_at
+    </sql>
+
+    <sql id="pageWhere">
+        WHERE 1 = 1
+        <if test="keyword != null and keyword != ''">
+            AND (username LIKE CONCAT('%', #{keyword}, '%')
+                 OR real_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR phone LIKE CONCAT('%', #{keyword}, '%')
+                 OR id_card LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+    </sql>
+
+    <select id="selectByUsername" resultType="Customer">
+        SELECT <include refid="baseColumns"/>
+        FROM bank_customer
+        WHERE username = #{username}
+    </select>
+
+    <select id="selectById" resultType="Customer">
+        SELECT <include refid="baseColumns"/>
+        FROM bank_customer
+        WHERE id = #{id}
+    </select>
+
+    <select id="countByUsername" resultType="int">
+        SELECT COUNT(*) FROM bank_customer WHERE username = #{username}
+    </select>
+
+    <select id="countByIdCard" resultType="int">
+        SELECT COUNT(*) FROM bank_customer WHERE id_card = #{idCard}
+    </select>
+
+    <insert id="insert" parameterType="Customer" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bank_customer (username, password, real_name, id_card, phone, email, address, status)
+        VALUES (#{username}, #{password}, #{realName}, #{idCard}, #{phone}, #{email}, #{address}, #{status})
+    </insert>
+
+    <update id="updateProfile" parameterType="Customer">
+        UPDATE bank_customer
+        SET real_name = #{realName},
+            phone     = #{phone},
+            email     = #{email},
+            address   = #{address}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE bank_customer SET password = #{password} WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE bank_customer SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*) FROM bank_customer
+        <include refid="pageWhere"/>
+    </select>
+
+    <select id="selectPage" resultType="Customer">
+        SELECT c.id, c.username, c.real_name, c.id_card, c.phone, c.email, c.address, c.status, c.created_at,
+               (SELECT COUNT(*) FROM bank_account a WHERE a.customer_id = c.id AND a.status &lt;&gt; 2) AS account_count,
+               (SELECT COALESCE(SUM(a.balance), 0) FROM bank_account a WHERE a.customer_id = c.id AND a.status &lt;&gt; 2) AS total_balance
+        FROM bank_customer c
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.username LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.real_name LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.phone LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.id_card LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+        </where>
+        ORDER BY c.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM bank_customer
+    </select>
+
+</mapper>

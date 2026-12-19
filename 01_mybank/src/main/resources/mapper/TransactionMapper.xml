@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ssmbank.mapper.TransactionMapper">
+
+    <sql id="txnColumns">
+        t.id, t.txn_no, t.account_id, t.account_no, t.txn_type, t.amount, t.balance_after,
+        t.opposite_account_no, t.channel, t.operator, t.remark, t.created_at
+    </sql>
+
+    <sql id="pageWhere">
+        WHERE 1 = 1
+        <if test="accountId != null">
+            AND t.account_id = #{accountId}
+        </if>
+        <if test="customerId != null">
+            AND a.customer_id = #{customerId}
+        </if>
+        <if test="txnType != null and txnType != ''">
+            AND t.txn_type = #{txnType}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (t.txn_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR t.account_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR t.remark LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="startDate != null and startDate != ''">
+            AND t.created_at &gt;= CONCAT(#{startDate}, ' 00:00:00')
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND t.created_at &lt;= CONCAT(#{endDate}, ' 23:59:59')
+        </if>
+    </sql>
+
+    <insert id="insert" parameterType="Transaction" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bank_transaction (txn_no, account_id, account_no, txn_type, amount, balance_after,
+                                      opposite_account_no, channel, operator, remark, created_at)
+        VALUES (#{txnNo}, #{accountId}, #{accountNo}, #{txnType}, #{amount}, #{balanceAfter},
+                #{oppositeAccountNo}, #{channel}, #{operator}, #{remark}, NOW())
+    </insert>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        FROM bank_transaction t
+        LEFT JOIN bank_account a ON a.id = t.account_id
+        <include refid="pageWhere"/>
+    </select>
+
+    <select id="selectPage" resultType="Transaction">
+        SELECT <include refid="txnColumns"/>, c.real_name AS customer_name
+        FROM bank_transaction t
+        LEFT JOIN bank_account a ON a.id = t.account_id
+        LEFT JOIN bank_customer c ON c.id = a.customer_id
+        <include refid="pageWhere"/>
+        ORDER BY t.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="selectRecentByAccount" resultType="Transaction">
+        SELECT <include refid="txnColumns"/>
+        FROM bank_transaction t
+        WHERE t.account_id = #{accountId}
+        ORDER BY t.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectRecent" resultType="Transaction">
+        SELECT <include refid="txnColumns"/>, c.real_name AS customer_name
+        FROM bank_transaction t
+        LEFT JOIN bank_account a ON a.id = t.account_id
+        LEFT JOIN bank_customer c ON c.id = a.customer_id
+        ORDER BY t.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="countToday" resultType="long">
+        SELECT COUNT(*) FROM bank_transaction
+        WHERE created_at &gt;= CURDATE() AND created_at &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+    </select>
+
+    <select id="sumTodayAmount" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(amount), 0) FROM bank_transaction
+        WHERE created_at &gt;= CURDATE() AND created_at &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+    </select>
+
+</mapper>

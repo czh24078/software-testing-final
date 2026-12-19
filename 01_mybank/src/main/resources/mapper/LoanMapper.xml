@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ssmbank.mapper.LoanMapper">
+
+    <sql id="loanColumns">
+        l.id, l.loan_no, l.customer_id, l.account_id, l.amount, l.rate, l.term_months, l.purpose,
+        l.total_repay, l.repay_amount, l.status, l.approver, l.apply_time, l.approve_time,
+        l.remark, l.created_at, l.updated_at
+    </sql>
+
+    <sql id="pageWhere">
+        WHERE 1 = 1
+        <if test="customerId != null">
+            AND l.customer_id = #{customerId}
+        </if>
+        <if test="status != null">
+            AND l.status = #{status}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (l.loan_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR c.real_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+    </sql>
+
+    <insert id="insert" parameterType="Loan" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bank_loan (loan_no, customer_id, account_id, amount, rate, term_months, purpose,
+                               total_repay, repay_amount, status, apply_time)
+        VALUES (#{loanNo}, #{customerId}, #{accountId}, #{amount}, #{rate}, #{termMonths}, #{purpose},
+                #{totalRepay}, 0.00, 0, NOW())
+    </insert>
+
+    <select id="selectById" resultType="Loan">
+        SELECT <include refid="loanColumns"/>,
+               c.real_name AS customer_name,
+               a.account_no AS account_no
+        FROM bank_loan l
+        LEFT JOIN bank_customer c ON c.id = l.customer_id
+        LEFT JOIN bank_account a ON a.id = l.account_id
+        WHERE l.id = #{id}
+    </select>
+
+    <select id="selectByIdForUpdate" resultType="Loan">
+        SELECT <include refid="loanColumns"/>
+        FROM bank_loan l
+        WHERE l.id = #{id}
+        FOR UPDATE
+    </select>
+
+    <select id="selectByCustomerId" resultType="Loan">
+        SELECT <include refid="loanColumns"/>,
+               a.account_no AS account_no
+        FROM bank_loan l
+        LEFT JOIN bank_account a ON a.id = l.account_id
+        WHERE l.customer_id = #{customerId}
+        ORDER BY l.id DESC
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        FROM bank_loan l
+        LEFT JOIN bank_customer c ON c.id = l.customer_id
+        <include refid="pageWhere"/>
+    </select>
+
+    <select id="selectPage" resultType="Loan">
+        SELECT <include refid="loanColumns"/>,
+               c.real_name AS customer_name,
+               a.account_no AS account_no
+        FROM bank_loan l
+        LEFT JOIN bank_customer c ON c.id = l.customer_id
+        LEFT JOIN bank_account a ON a.id = l.account_id
+        <include refid="pageWhere"/>
+        ORDER BY l.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <update id="approve">
+        UPDATE bank_loan
+        SET status = 1, approver = #{approver}, approve_time = NOW(), remark = #{remark}
+        WHERE id = #{id} AND status = 0
+    </update>
+
+    <update id="reject">
+        UPDATE bank_loan
+        SET status = 2, approver = #{approver}, approve_time = NOW(), remark = #{remark}
+        WHERE id = #{id} AND status = 0
+    </update>
+
+    <update id="addRepay">
+        UPDATE bank_loan SET repay_amount = repay_amount + #{amount} WHERE id = #{id}
+    </update>
+
+    <update id="settle">
+        UPDATE bank_loan SET status = 3 WHERE id = #{id}
+    </update>
+
+    <select id="sumOutstanding" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(total_repay - repay_amount), 0)
+        FROM bank_loan
+        WHERE status = 1
+    </select>
+
+    <select id="countPending" resultType="long">
+        SELECT COUNT(*) FROM bank_loan WHERE status = 0
+    </select>
+
+</mapper>

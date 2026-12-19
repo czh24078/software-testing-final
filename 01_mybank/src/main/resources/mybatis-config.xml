@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+    <settings>
+        <!-- 数据库下划线字段自动映射为 Java 驼峰属性 -->
+        <setting name="mapUnderscoreToCamelCase" value="true"/>
+        <!-- 关闭延迟加载，查询结果一次性装配 -->
+        <setting name="lazyLoadingEnabled" value="false"/>
+        <!-- 查询结果为 null 时仍然调用 setter，方便 JSP 取值 -->
+        <setting name="callSettersOnNulls" value="true"/>
+        <!-- 允许返回自增主键 -->
+        <setting name="useGeneratedKeys" value="true"/>
+    </settings>
+</configuration>

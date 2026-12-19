@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ssmbank.mapper.AccountMapper">
+
+    <sql id="accountColumns">
+        a.id, a.account_no, a.customer_id, a.account_type, a.balance, a.status,
+        a.branch, a.open_time, a.created_at, a.updated_at
+    </sql>
+
+    <sql id="pageWhere">
+        WHERE 1 = 1
+        <if test="customerId != null">
+            AND a.customer_id = #{customerId}
+        </if>
+        <if test="accountType != null and accountType != ''">
+            AND a.account_type = #{accountType}
+        </if>
+        <if test="status != null">
+            AND a.status = #{status}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (a.account_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR c.real_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR c.phone LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+    </sql>
+
+    <insert id="insert" parameterType="Account" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bank_account (account_no, customer_id, account_type, balance, status, branch, open_time)
+        VALUES (#{accountNo}, #{customerId}, #{accountType}, #{balance}, #{status}, #{branch}, NOW())
+    </insert>
+
+    <select id="selectById" resultType="Account">
+        SELECT <include refid="accountColumns"/>, c.real_name AS customer_name, c.phone AS customer_phone
+        FROM bank_account a
+        LEFT JOIN bank_customer c ON c.id = a.customer_id
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="selectByIdForUpdate" resultType="Account">
+        SELECT <include refid="accountColumns"/>
+        FROM bank_account a
+        WHERE a.id = #{id}
+        FOR UPDATE
+    </select>
+
+    <select id="selectByAccountNo" resultType="Account">
+        SELECT <include refid="accountColumns"/>, c.real_name AS customer_name, c.phone AS customer_phone
+        FROM bank_account a
+        LEFT JOIN bank_customer c ON c.id = a.customer_id
+        WHERE a.account_no = #{accountNo}
+    </select>
+
+    <select id="selectByAccountNoForUpdate" resultType="Account">
+        SELECT <include refid="accountColumns"/>
+        FROM bank_account a
+        WHERE a.account_no = #{accountNo}
+        FOR UPDATE
+    </select>
+
+    <select id="countByAccountNo" resultType="int">
+        SELECT COUNT(*) FROM bank_account WHERE account_no = #{accountNo}
+    </select>
+
+    <select id="selectByCustomerId" resultType="Account">
+        SELECT <include refid="accountColumns"/>
+        FROM bank_account a
+        WHERE a.customer_id = #{customerId}
+        ORDER BY a.id ASC
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        FROM bank_account a
+        LEFT JOIN bank_customer c ON c.id = a.customer_id
+        <include refid="pageWhere"/>
+    </select>
+
+    <select id="selectPage" resultType="Account">
+        SELECT <include refid="accountColumns"/>,
+               c.real_name AS customer_name,
+               c.phone AS customer_phone,
+               c.username AS customer_username
+        FROM bank_account a
+        LEFT JOIN bank_customer c ON c.id = a.customer_id
+        <include refid="pageWhere"/>
+        ORDER BY a.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <update id="updateBalance">
+        UPDATE bank_account SET balance = #{balance} WHERE id = #{id}
+    </update>
+
+    <update id="addBalance">
+        UPDATE bank_account SET balance = balance + #{amount} WHERE id = #{id}
+    </update>
+
+    <update id="subBalance">
+        UPDATE bank_account
+        SET balance = balance - #{amount}
+        WHERE id = #{id}
+          AND balance &gt;= #{amount}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE bank_account SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <select id="sumBalance" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(balance), 0) FROM bank_account WHERE status &lt;&gt; 2
+    </select>
+
+    <select id="sumBalanceByCustomer" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(balance), 0) FROM bank_account WHERE customer_id = #{customerId} AND status &lt;&gt; 2
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM bank_account
+    </select>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM bank_account WHERE status = #{status}
+    </select>
+
+</mapper>

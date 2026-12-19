@@ -1,0 +1,7 @@
+<%-- 后台公共收尾与脚本 --%>
+    </div>
+</div>
+<script>window.APP_CTX = '${ctx}';</script>
+<script src="${ctx}/static/js/app.js"></script>
+</body>
+</html>

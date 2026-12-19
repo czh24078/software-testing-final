@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ssmbank.mapper.AdminMapper">
+
+    <select id="selectByUsername" resultType="Admin">
+        SELECT id, username, password, real_name, role, status, created_at, updated_at
+        FROM bank_admin
+        WHERE username = #{username}
+          AND status = 1
+    </select>
+
+</mapper>

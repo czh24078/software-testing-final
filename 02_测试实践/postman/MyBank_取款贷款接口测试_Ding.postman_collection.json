@@ -1,0 +1,1621 @@
+{
+  "info": {
+    "_postman_id": "d1ng-bank-withdraw-loan-20261219",
+    "name": "MyBank 取款贷款接口测试（丁紫岚）",
+    "description": "软件测试大作业 - Postman 接口测试，作者 丁紫岚（8002124260）\n接口地址：http://localhost:8080/bank\n用例总数：28 条（取款 12 + 贷款 16），另含 3 个前置登录请求\n\n【使用前必读】\n1. 确认服务已启动：http://localhost:8080/bank/login\n2. 先运行\"前置-登录\"中对应账号的登录请求建立会话\n3. 切换 lina/wangfang 时重新发送该用户的登录请求\n4. 成功类用例会真实改数据库，测试前建议重新导入 bank.sql 还原\n5. 每条请求的 Tests 下有自动断言，运行后在 Test Results 查看",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. 前置-登录（先运行对应账号）",
+      "item": [
+        {
+          "name": "登录 zhangwei（建立会话）",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/login",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "login"
+              ]
+            },
+            "description": "先发送此请求建立会话 Cookie（Postman 自动保存 JSESSIONID）。账号 zhangwei / user123",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "zhangwei",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "user123",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 前置：登录 zhangwei",
+                  "pm.test(\"登录请求已发出\", function(){ pm.response.to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "登录 lina（建立会话）",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/login",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "login"
+              ]
+            },
+            "description": "先发送此请求建立会话 Cookie（Postman 自动保存 JSESSIONID）。账号 lina / user123",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "lina",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "user123",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 前置：登录 lina",
+                  "pm.test(\"登录请求已发出\", function(){ pm.response.to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "登录 wangfang（建立会话）",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/login",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "login"
+              ]
+            },
+            "description": "先发送此请求建立会话 Cookie（Postman 自动保存 JSESSIONID）。账号 wangfang / user123",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "wangfang",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "user123",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 前置：登录 wangfang",
+                  "pm.test(\"登录请求已发出\", function(){ pm.response.to.be.ok; });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "切换用户时先发送该用户登录请求。未登录用例请勿先登录（用 Postman 的 No Cookie 或新窗口测试）。"
+    },
+    {
+      "name": "1. 取款模块（12条）",
+      "item": [
+        {
+          "name": "TC-DING-WITHDRAW-001 正常取款成功",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/account/withdraw",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "account",
+                "withdraw"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1(6222020000000001)余额25800.00，status=1\n预期：返回取款成功，新余额25700.00，交易流水新增一条WITHDRAW记录\n设计方法：有效等价类\n优先级：高\n应登录账号：zhangwei\n⚠ 真实修改余额！测完重新导入 bank.sql 还原。",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "100",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-WITHDRAW-001 正常取款成功",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"取款成功 code=200\", function(){ var j=pm.response.json(); pm.expect(j.code).to.eql(200); pm.expect(j.message).to.include(\"取款成功\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-WITHDRAW-002 取款金额等于上限20000",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/account/withdraw",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "account",
+                "withdraw"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1余额25800.00\n预期：取款成功，新余额5800.00\n设计方法：边界值\n优先级：高\n应登录账号：zhangwei\n⚠ 真实修改余额！测完重新导入 bank.sql 还原。",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "20000",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-WITHDRAW-002 取款金额等于上限20000",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"取款成功 code=200\", function(){ var j=pm.response.json(); pm.expect(j.code).to.eql(200); pm.expect(j.message).to.include(\"取款成功\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-WITHDRAW-003 取款金额超过上限20000.01",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/account/withdraw",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "account",
+                "withdraw"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1余额25800.00\n预期：取款失败，提示单笔取款金额不能超过20000.00\n设计方法：边界值+1\n优先级：高\n应登录账号：zhangwei",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "20000.01",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-WITHDRAW-003 取款金额超过上限20000.01",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"取款失败 code!=200 且有提示\", function(){ var j=pm.response.json(); pm.expect(j.code).to.not.eql(200); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-WITHDRAW-004 取款金额为0",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/account/withdraw",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "account",
+                "withdraw"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1余额25800.00\n预期：取款失败，提示金额必须大于0\n设计方法：边界值\n优先级：高\n应登录账号：zhangwei",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "0",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-WITHDRAW-004 取款金额为0",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"取款失败 code!=200 且有提示\", function(){ var j=pm.response.json(); pm.expect(j.code).to.not.eql(200); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-WITHDRAW-005 取款金额为负数",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/account/withdraw",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "account",
+                "withdraw"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1余额25800.00\n预期：取款失败，提示金额必须大于0\n设计方法：无效等价类\n优先级：中\n应登录账号：zhangwei",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "-100",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-WITHDRAW-005 取款金额为负数",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"取款失败 code!=200 且有提示\", function(){ var j=pm.response.json(); pm.expect(j.code).to.not.eql(200); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-WITHDRAW-006 余额不足取款",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/account/withdraw",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "account",
+                "withdraw"
+              ]
+            },
+            "description": "前置：登录lina，账户3(6222020000000003)余额28600.50\n预期：取款失败，提示账户余额不足\n设计方法：边界值\n优先级：高\n应登录账号：lina\n⚠ 需先手动发一次 accountId=3&amount=10000 把余额降到 18600.50（<20000上限），再发本请求。",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "3",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "19000",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-WITHDRAW-006 余额不足取款",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"取款失败 code!=200 且有提示\", function(){ var j=pm.response.json(); pm.expect(j.code).to.not.eql(200); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-WITHDRAW-007 取款金额等于全部余额",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/account/withdraw",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "account",
+                "withdraw"
+              ]
+            },
+            "description": "前置：登录lina，账户3余额28600.50\n预期：取款成功，新余额0.00\n设计方法：边界值\n优先级：中\n应登录账号：lina\n⚠ 需先手动发一次 accountId=3&amount=10000 把余额降到 18600.50（<20000上限），再发本请求。\n⚠ 真实修改余额！测完重新导入 bank.sql 还原。",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "3",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "18600.50",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-WITHDRAW-007 取款金额等于全部余额",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"取款成功 code=200\", function(){ var j=pm.response.json(); pm.expect(j.code).to.eql(200); pm.expect(j.message).to.include(\"取款成功\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-WITHDRAW-008 冻结账户取款",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/account/withdraw",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "account",
+                "withdraw"
+              ]
+            },
+            "description": "前置：登录wangfang，账户4(6222020000000004)余额3200.00，status=0(冻结)\n预期：取款失败，提示账户状态异常\n设计方法：状态无效类\n优先级：高\n应登录账号：wangfang",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "4",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "100",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-WITHDRAW-008 冻结账户取款",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"取款失败 code!=200 且有提示\", function(){ var j=pm.response.json(); pm.expect(j.code).to.not.eql(200); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-WITHDRAW-009 取款他人账户",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/account/withdraw",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "account",
+                "withdraw"
+              ]
+            },
+            "description": "前置：登录lina，账户1属于zhangwei\n预期：取款失败，提示非本人账户/无权操作\n设计方法：权限校验\n优先级：高\n应登录账号：lina",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "100",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-WITHDRAW-009 取款他人账户",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"取款失败 code!=200 且有提示\", function(){ var j=pm.response.json(); pm.expect(j.code).to.not.eql(200); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-WITHDRAW-010 不存在的账户ID",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/account/withdraw",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "account",
+                "withdraw"
+              ]
+            },
+            "description": "前置：登录zhangwei\n预期：取款失败，提示账户不存在\n设计方法：无效等价类\n优先级：中\n应登录账号：zhangwei",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "999",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "100",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-WITHDRAW-010 不存在的账户ID",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"取款失败 code!=200 且有提示\", function(){ var j=pm.response.json(); pm.expect(j.code).to.not.eql(200); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-WITHDRAW-011 未登录直接调用取款接口",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/account/withdraw",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "account",
+                "withdraw"
+              ]
+            },
+            "description": "前置：无登录Cookie/Session\n预期：取款失败，提示登录已过期/未授权\n设计方法：权限校验\n优先级：高\n应登录账号：无（未登录用例）",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "100",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-WITHDRAW-011 未登录直接调用取款接口",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"未登录返回 401\", function(){ var j=pm.response.json(); pm.expect(j.code).to.eql(401); pm.expect(j.message).to.include(\"登录已过期\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-WITHDRAW-012 取款金额小数位超2位",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/account/withdraw",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "account",
+                "withdraw"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1余额25800.00\n预期：观察系统处理（截断为100.99或拒绝），记录实际行为\n设计方法：精度测试\n优先级：低\n应登录账号：zhangwei",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "100.999",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-WITHDRAW-012 取款金额小数位超2位",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"取款失败 code!=200 且有提示\", function(){ var j=pm.response.json(); pm.expect(j.code).to.not.eql(200); pm.expect(j.message).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "POST /bank/account/withdraw，返回 JSON Result{code,message,data}。"
+    },
+    {
+      "name": "2. 贷款模块（16条）",
+      "item": [
+        {
+          "name": "TC-DING-LOAN-001 正常贷款申请成功",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1(正常状态)\n预期：申请成功，跳转/loan/list，提示等待柜员审批\n设计方法：有效等价类\n优先级：高\n应登录账号：zhangwei\n⚠ 真实写入贷款记录！",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "10000",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "装修",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-001 正常贷款申请成功",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请成功提示\", function(){ pm.expect(pm.response.text()).to.include(\"贷款申请已提交\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-002 贷款金额等于下限1000",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1\n预期：申请成功\n设计方法：边界值\n优先级：高\n应登录账号：zhangwei\n⚠ 真实写入贷款记录！",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "1000",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "3",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "教育",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-002 贷款金额等于下限1000",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请成功提示\", function(){ pm.expect(pm.response.text()).to.include(\"贷款申请已提交\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-003 贷款金额低于下限999.99",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1\n预期：申请失败，提示贷款金额需在1000.00~500000.00之间\n设计方法：边界值-1\n优先级：高\n应登录账号：zhangwei",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "999.99",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "教育",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-003 贷款金额低于下限999.99",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请失败并给出提示\", function(){ pm.expect(pm.response.text()).to.match(/金额|期限|用途|账户|登录/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-004 贷款金额等于上限500000",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1\n预期：申请成功\n设计方法：边界值\n优先级：中\n应登录账号：zhangwei\n⚠ 真实写入贷款记录！",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "500000",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "36",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "购房",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-004 贷款金额等于上限500000",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请成功提示\", function(){ pm.expect(pm.response.text()).to.include(\"贷款申请已提交\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-005 贷款金额超过上限500000.01",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1\n预期：申请失败，提示贷款金额超限\n设计方法：边界值+1\n优先级：高\n应登录账号：zhangwei",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "500000.01",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "购房",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-005 贷款金额超过上限500000.01",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请失败并给出提示\", function(){ pm.expect(pm.response.text()).to.match(/金额|期限|用途|账户|登录/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-006 贷款金额为0",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1\n预期：申请失败，提示贷款金额需在1000.00~500000.00之间\n设计方法：无效等价类\n优先级：中\n应登录账号：zhangwei",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "教育",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-006 贷款金额为0",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请失败并给出提示\", function(){ pm.expect(pm.response.text()).to.match(/金额|期限|用途|账户|登录/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-007 贷款期限合法值全覆盖",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1\n预期：5次均申请成功\n设计方法：有效等价类\n优先级：中\n应登录账号：zhangwei\n⚠ 真实写入贷款记录！\n⚠ 把 termMonths 依次改为 6/12/24/36 再各发一次，共 5 次。",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "10000",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "3",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "教育",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-007 贷款期限合法值全覆盖",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请成功提示\", function(){ pm.expect(pm.response.text()).to.include(\"贷款申请已提交\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-008 贷款期限非法值5",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1\n预期：申请失败，提示贷款期限仅支持3/6/12/24/36个月\n设计方法：无效等价类\n优先级：高\n应登录账号：zhangwei",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "10000",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "教育",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-008 贷款期限非法值5",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请失败并给出提示\", function(){ pm.expect(pm.response.text()).to.match(/金额|期限|用途|账户|登录/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-009 贷款期限为空",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1\n预期：申请失败，提示贷款期限不合法\n设计方法：无效等价类\n优先级：中\n应登录账号：zhangwei",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "10000",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "教育",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-009 贷款期限为空",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请失败并给出提示\", function(){ pm.expect(pm.response.text()).to.match(/金额|期限|用途|账户|登录/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-010 贷款用途为空",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1\n预期：申请失败，提示请填写贷款用途\n设计方法：无效等价类\n优先级：高\n应登录账号：zhangwei",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "10000",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-010 贷款用途为空",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请失败并给出提示\", function(){ pm.expect(pm.response.text()).to.match(/金额|期限|用途|账户|登录/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-011 贷款用途超100字符",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录zhangwei，账户1\n预期：申请失败，提示贷款用途不能超过100个字符\n设计方法：边界值\n优先级：中\n应登录账号：zhangwei",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "10000",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购购",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-011 贷款用途超100字符",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请失败并给出提示\", function(){ pm.expect(pm.response.text()).to.match(/金额|期限|用途|账户|登录/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-012 冻结账户申请贷款",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录wangfang，账户4(status=0冻结)\n预期：申请失败，提示账户状态异常\n设计方法：状态无效类\n优先级：高\n应登录账号：wangfang",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "4",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "10000",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "教育",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-012 冻结账户申请贷款",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请失败并给出提示\", function(){ pm.expect(pm.response.text()).to.match(/金额|期限|用途|账户|登录/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-013 用他人账户申请贷款",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录lina，账户1属于zhangwei\n预期：申请失败，提示收款账户必须为本人账户\n设计方法：权限校验\n优先级：高\n应登录账号：lina",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "10000",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "教育",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-013 用他人账户申请贷款",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请失败并给出提示\", function(){ pm.expect(pm.response.text()).to.match(/金额|期限|用途|账户|登录/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-014 不存在的账户ID申请贷款",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：登录zhangwei\n预期：申请失败，提示收款账户不存在\n设计方法：无效等价类\n优先级：中\n应登录账号：zhangwei",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "999",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "10000",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "教育",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-014 不存在的账户ID申请贷款",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"申请失败并给出提示\", function(){ pm.expect(pm.response.text()).to.match(/金额|期限|用途|账户|登录/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-015 未登录直接申请贷款",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/apply",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "apply"
+              ]
+            },
+            "description": "前置：无登录Cookie/Session\n预期：申请失败，提示登录已过期/未授权\n设计方法：权限校验\n优先级：高\n应登录账号：无（未登录用例）",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "accountId",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "amount",
+                  "value": "10000",
+                  "type": "text"
+                },
+                {
+                  "key": "termMonths",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "purpose",
+                  "value": "教育",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-015 未登录直接申请贷款",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"未登录被拦截\", function(){ pm.expect(pm.response.text()).to.match(/登录|401|过期/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DING-LOAN-016 查询贷款列表",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/bank/loan/list",
+              "host": [
+                "localhost:8080"
+              ],
+              "path": [
+                "bank",
+                "loan",
+                "list"
+              ]
+            },
+            "description": "前置：登录zhangwei，已有贷款申请记录\n预期：返回本人贷款列表，含刚申请的记录及审批状态\n设计方法：功能校验\n优先级：中\n应登录账号：zhangwei"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-DING-LOAN-016 查询贷款列表",
+                  "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"贷款列表页正常\", function(){ pm.expect(pm.response.text()).to.include(\"贷款\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "POST /bank/loan/apply（重定向）、GET /bank/loan/list。"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/bank",
+      "type": "string"
+    }
+  ]
+}

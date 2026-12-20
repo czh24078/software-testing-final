@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>柜台业务管理登录 - 东部银行</title>
+    <link rel="stylesheet" href="/bank/static/css/app.css">
+</head>
+<body class="auth-body">
+<div class="auth-brand">
+    <div class="name">东部银行</div>
+    <div class="en">EASTERN  BANK · COUNTER MANAGEMENT</div>
+</div>
+<div class="auth-wrap">
+    <div class="auth-card">
+        <h2>柜台业务管理登录</h2>
+        <p class="sub">管理员与柜员使用同一入口登录</p>
+
+        <div class="alert alert-error">账号或密码错误</div>
+        <form action="/bank/admin/login" method="post">
+            <div class="form-item">
+                <label>操作员账号</label>
+                <input type="text" name="username" value=""><script>alert(1)</script><input value="" placeholder="请输入账号" required maxlength="50">
+            </div>
+            <div class="form-item">
+                <label>登录密码</label>
+                <input type="password" name="password" placeholder="请输入密码" required maxlength="20">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg">登录后台</button>
+        </form>
+
+        <div class="switch"><a href="/bank/login">前往个人网银登录</a></div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,11 @@
+===== 二、登录失败回显用户名是否进行HTML转义 =====
+[客户登录] POST /bank/login，username='"><script>alert(1)</script><input value="'，password=故意错误 -> HTTP 200
+[客户登录] 响应正文出现未转义 <script>alert(1)</script>：True；出现HTML实体转义：False
+[客户登录] 含负载的响应行：<input type="text" name="username" value=""><script>alert(1)</script><input value="" placeholder="请输入网银登录名" required maxlength="20">
+[客户登录] 完整响应正文长度=1420字符
+
+[管理端登录] POST /bank/admin/login，username='"><script>alert(1)</script><input value="'，password=故意错误 -> HTTP 200
+[管理端登录] 响应正文出现未转义 <script>alert(1)</script>：True；出现HTML实体转义：False
+[管理端登录] 含负载的响应行：<input type="text" name="username" value=""><script>alert(1)</script><input value="" placeholder="请输入账号" required maxlength="50">
+[管理端登录] 完整响应正文长度=1265字符
+

@@ -1,0 +1,768 @@
+{
+  "tester": "慈曾华",
+  "student_no": "8002124259",
+  "class": "软件2409",
+  "test_date": "2026-12-20",
+  "base_url": "http://127.0.0.1:8080/bank",
+  "browser": "Microsoft Edge (headless, Selenium 4.55.0)",
+  "total": 32,
+  "passed": 24,
+  "failed": 8,
+  "errors": 0,
+  "defect_cases": [
+    {
+      "id": "TC-CZH-REPAY-010",
+      "bug_id": "BUG-CZH-REPAY-001",
+      "title": "还款金额超过两位小数时应拒绝（缺陷验证）"
+    },
+    {
+      "id": "TC-CZH-REPAY-011",
+      "bug_id": "BUG-CZH-REPAY-002",
+      "title": "极小正数还款金额 0.004 应提示金额精度错误（缺陷验证，同源）"
+    },
+    {
+      "id": "TC-CZH-TXN-007",
+      "bug_id": "BUG-CZH-TXN-002",
+      "title": "开始日期晚于结束日期应给出非法区间提示（缺陷验证）"
+    },
+    {
+      "id": "TC-CZH-TXN-008",
+      "bug_id": "BUG-CZH-TXN-001",
+      "title": "非法日期参数 startDate=abc 不应返回系统异常页（缺陷验证）"
+    },
+    {
+      "id": "TC-CZH-TXN-009",
+      "bug_id": "BUG-CZH-TXN-003",
+      "title": "页码越界 pageNum=999 时应回到有效页或提示（缺陷验证）"
+    },
+    {
+      "id": "TC-CZH-TXN-011",
+      "bug_id": "BUG-CZH-TXN-001",
+      "title": "非法页码参数 pageNum=abc 不应返回系统异常页（缺陷验证，同源）"
+    },
+    {
+      "id": "TC-CZH-ADMIN-TXN-005",
+      "bug_id": "BUG-CZH-ADMIN-TXN-001",
+      "title": "关键字为 % 时不应匹配全部流水（缺陷验证）"
+    },
+    {
+      "id": "TC-CZH-ADMIN-TXN-006",
+      "bug_id": "BUG-CZH-ADMIN-TXN-002",
+      "title": "管理端关键字回显未转义导致反射型 XSS（缺陷验证）"
+    }
+  ],
+  "duration_s": 207.6,
+  "cases": [
+    {
+      "id": "TC-CZH-REPAY-001",
+      "module": "还款",
+      "submodule": "贷款列表展示",
+      "title": "还款页面元素与初始状态展示正确",
+      "priority": "高",
+      "method": "页面检查",
+      "precondition": "已导入 bank.sql；客户 zhangwei 登录；贷款 1（LN20240701093000001001）状态=1、应还 51925.00、已还 0.00；放款账户 1 余额 25800.00",
+      "steps": "1. 登录 zhangwei；2. 进入“贷款服务”页面；3. 查看贷款卡片的状态、剩余应还、还款输入框与按钮",
+      "expected": "页面显示贷款 LN20240701093000001001，状态“还款中”，剩余应还 51,925.00，存在还款输入框和“立即还款”按钮",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "状态：还款中；剩余应还：51925.00；已还：0.00；输入框与立即还款按钮均存在",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-001_贷款列表初始状态.png"
+      ],
+      "notes": [],
+      "duration_s": 2.96,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-REPAY-002",
+      "module": "还款",
+      "submodule": "输入校验",
+      "title": "还款金额为空时提示请输入还款金额",
+      "priority": "中",
+      "method": "等价类（无效）",
+      "precondition": "zhangwei 已登录并进入贷款服务；贷款 1 已还 0.00、账户 1 余额 25800.00",
+      "steps": "1. 不填写还款金额；2. 点击“立即还款”；3. 观察提示与数据变化",
+      "expected": "不弹出确认框，页面提示“请输入还款金额”，不发送还款请求，贷款与账户数据不变",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "提示“请输入还款金额”，未弹出确认框；数据库贷款已还 0.00、账户余额 25800.00 均不变",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-002_空金额提示.png"
+      ],
+      "notes": [
+        "提示文案=请输入还款金额；DB已还=0.00，余额=25800.00"
+      ],
+      "duration_s": 3.85,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-REPAY-003",
+      "module": "还款",
+      "submodule": "确认弹窗",
+      "title": "取消还款确认弹窗不执行还款",
+      "priority": "中",
+      "method": "场景法",
+      "precondition": "zhangwei 已登录并进入贷款服务；贷款 1 已还 0.00、账户 1 余额 25800.00",
+      "steps": "1. 输入还款金额 50；2. 点击“立即还款”；3. 在确认弹窗点击“取消”；4. 核对页面与数据库",
+      "expected": "确认弹窗文案“确认从还款账户扣款 50 元？”，点击取消后不发送请求，页面无成功提示，贷款与账户数据不变",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "确认框“确认从还款账户扣款 50 元？”点击取消后无还款发生：已还 0.00、余额 25800.00、无新增还款流水",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-003_取消确认后.png"
+      ],
+      "notes": [
+        "确认框=确认从还款账户扣款 50 元？（已取消）；DB已还=0.00，余额=25800.00，LOAN_REPAY=0"
+      ],
+      "duration_s": 3.95,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-REPAY-004",
+      "module": "还款",
+      "submodule": "正常还款",
+      "title": "整数金额部分还款成功并生成还款流水",
+      "priority": "高",
+      "method": "有效等价类",
+      "precondition": "zhangwei 已登录；贷款 1 剩余应还 51925.00、账户 1 余额 25800.00",
+      "steps": "1. 输入还款金额 100；2. 点击“立即还款”并确认；3. 等待页面刷新；4. 查看贷款卡片、账户余额与交易流水",
+      "expected": "提示“还款成功”；已还 100.00、剩余应还 51,825.00；账户 1 余额 25,700.00；新增 LOAN_REPAY 流水 100.00、交易后余额 25,700.00",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "提示“还款成功”；页面已还 100.00、剩余 51,825.00；账户余额 25,700.00；新增流水 LOAN_REPAY 金额 100.00 交易后余额 25700.00（贷款还款 LN20240701093000001001）",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-004_100元还款成功.png"
+      ],
+      "notes": [
+        "确认框=确认从还款账户扣款 100 元？；提示=还款成功；DB余额=25700.00；最新流水=['LOAN_REPAY', '100.00', '25700.00', '贷款还款 LN20240701093000001001']"
+      ],
+      "duration_s": 4.56,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-REPAY-005",
+      "module": "还款",
+      "submodule": "正常还款",
+      "title": "两位小数金额部分还款成功",
+      "priority": "高",
+      "method": "边界值（两位小数）",
+      "precondition": "前序 TC-CZH-REPAY-004 已还款 100.00；贷款 1 已还 100.00、剩余 51,825.00；账户 1 余额 25,700.00",
+      "steps": "1. 输入还款金额 0.55；2. 确认还款；3. 查看刷新后的贷款与账户数据",
+      "expected": "提示“还款成功”；已还 100.55、剩余 51,824.45；账户余额 25,699.45；新增 LOAN_REPAY 流水 0.55、交易后余额 25,699.45",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "提示“还款成功”；已还 100.55、剩余 51,824.45；余额 25,699.45；新增流水 LOAN_REPAY 0.55 / 交易后余额 25,699.45",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-005_0.55元还款成功.png"
+      ],
+      "notes": [
+        "提示=还款成功；DB已还=100.55，剩余=51824.45，余额=25699.45；流水=['LOAN_REPAY', '0.55', '25699.45']"
+      ],
+      "duration_s": 4.64,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-REPAY-006",
+      "module": "还款",
+      "submodule": "输入校验",
+      "title": "还款金额为 0 被拒绝",
+      "priority": "中",
+      "method": "边界值（零值）",
+      "precondition": "zhangwei 已登录；贷款 1 已还 100.55、剩余 51,824.45；账户 1 余额 25,699.45",
+      "steps": "1. 输入还款金额 0；2. 点击“立即还款”并确认；3. 查看提示与数据",
+      "expected": "提示“还款金额必须大于 0”，不扣款、不生成流水，数据不变",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "确认框“确认从还款账户扣款 0 元？”后提示“还款金额必须大于 0”；已还 100.55、余额 25,699.45 均不变",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-006_0元还款提示.png"
+      ],
+      "notes": [
+        "确认框=确认从还款账户扣款 0 元？；提示=还款金额必须大于 0；DB已还=100.55，余额=25699.45"
+      ],
+      "duration_s": 3.07,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-REPAY-007",
+      "module": "还款",
+      "submodule": "输入校验",
+      "title": "负数还款金额被拒绝",
+      "priority": "中",
+      "method": "等价类（无效）",
+      "precondition": "zhangwei 已登录；贷款 1 已还 100.55、剩余 51,824.45；账户 1 余额 25,699.45",
+      "steps": "1. 输入还款金额 -10；2. 点击“立即还款”并确认；3. 查看提示与数据",
+      "expected": "提示“还款金额必须大于 0”，不扣款、不生成流水，数据不变",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "输入 -10 确认框“确认从还款账户扣款 -10 元？”后提示“还款金额必须大于 0”；已还 100.55、余额 25,699.45 不变",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-007_负数还款提示.png"
+      ],
+      "notes": [
+        "确认框=确认从还款账户扣款 -10 元？；提示=还款金额必须大于 0；DB已还=100.55，余额=25699.45"
+      ],
+      "duration_s": 3.16,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-REPAY-008",
+      "module": "还款",
+      "submodule": "输入校验",
+      "title": "还款金额超过剩余应还被拒绝",
+      "priority": "高",
+      "method": "边界值（上界+1）",
+      "precondition": "zhangwei 已登录；贷款 1 已还 100.55、剩余应还 51,824.45",
+      "steps": "1. 输入还款金额 60000（大于剩余应还 51824.45）；2. 确认还款；3. 查看提示与数据",
+      "expected": "提示“还款金额不能超过剩余应还金额 51824.45 元”，不扣款、数据不变",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "提示“还款金额不能超过剩余应还金额 51824.45 元”；已还 100.55、余额 25,699.45 不变",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-008_超过剩余应还提示.png"
+      ],
+      "notes": [
+        "输入 60000；确认框=确认从还款账户扣款 60000 元？；提示=还款金额不能超过剩余应还金额 51824.45 元；DB已还=100.55，余额=25699.45"
+      ],
+      "duration_s": 3.77,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-REPAY-009",
+      "module": "还款",
+      "submodule": "输入校验",
+      "title": "还款金额不超过剩余应还但账户余额不足时被拒绝",
+      "priority": "高",
+      "method": "边界值/场景法",
+      "precondition": "zhangwei 已登录；贷款 1 剩余应还 51,824.45；放款账户 1 当前余额 25,699.45",
+      "steps": "1. 输入还款金额 30000（≤剩余应还 51824.45，但>账户余额 25699.45）；2. 确认还款；3. 查看提示与数据",
+      "expected": "提示“还款账户余额不足，当前余额 25699.45 元”，不扣款、不生成流水，数据不变",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "提示“还款账户余额不足，当前余额 25699.45 元”；已还 100.55、余额 25,699.45 不变",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-009_余额不足提示.png"
+      ],
+      "notes": [
+        "输入 30000；确认框=确认从还款账户扣款 30000 元？；提示=还款账户余额不足，当前余额 25699.45 元；DB已还=100.55，余额=25699.45"
+      ],
+      "duration_s": 3.02,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-REPAY-010",
+      "module": "还款",
+      "submodule": "金额精度",
+      "title": "还款金额超过两位小数时应拒绝（缺陷验证）",
+      "priority": "高",
+      "method": "边界值/错误推测",
+      "precondition": "zhangwei 已登录；贷款 1 已还 100.55、剩余 51,824.45；账户 1 余额 25,699.45；业务规则 BR-05 金额最多两位小数",
+      "steps": "1. 输入还款金额 100.555；2. 点击“立即还款”并确认；3. 查看提示、页面数据与数据库变化",
+      "expected": "系统拒绝超过两位小数的还款金额并提示格式错误，不扣款、不生成流水；已还与余额保持不变",
+      "bug_id": "BUG-CZH-REPAY-001",
+      "status": "不通过",
+      "actual": "期望按 BR-05 拒绝超过两位小数的还款，数据不变（已还100.55、余额25699.45）；实际：确认框“确认从还款账户扣款 100.555 元？”，提示“还款成功”，按四舍五入以 100.56 成功入账，DB 已还 201.11、余额 25598.89，新增流水 LOAN_REPAY 100.56，页面显示已还 201.11",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-010_输入100.555.png",
+        "results/screenshots/TC-CZH-REPAY-010_确认后提示.png",
+        "results/screenshots/TC-CZH-REPAY-010_实际按100.56入账.png"
+      ],
+      "notes": [
+        "确认框=确认从还款账户扣款 100.555 元？；提示=还款成功；页面已还=201.11，剩余=51723.89；DB已还=201.11，余额=25598.89；最新流水=['LOAN_REPAY', '100.56', '25598.89']"
+      ],
+      "duration_s": 5.32,
+      "conclusion": "不通过（缺陷 BUG-CZH-REPAY-001）",
+      "assertion": "期望按 BR-05 拒绝超过两位小数的还款，数据不变（已还100.55、余额25699.45）；实际：确认框“确认从还款账户扣款 100.555 元？”，提示“还款成功”，按四舍五入以 100.56 成功入账，DB 已还 201.11、余额 25598.89，新增流水 LOAN_REPAY 100.56，页面显示已还 201.11"
+    },
+    {
+      "id": "TC-CZH-REPAY-011",
+      "module": "还款",
+      "submodule": "金额精度",
+      "title": "极小正数还款金额 0.004 应提示金额精度错误（缺陷验证，同源）",
+      "priority": "中",
+      "method": "边界值/错误推测",
+      "precondition": "前序 TC-CZH-REPAY-010 已将贷款 1 的已还金额变成 201.11（含被四舍五入的 100.56），剩余 51,723.89；账户 1 余额 25,598.89；业务规则 BR-05",
+      "steps": "1. 输入还款金额 0.004（大于 0 但超过两位小数）；2. 点击“立即还款”并确认；3. 查看提示",
+      "expected": "系统按金额精度规则明确拒绝并提示“金额最多保留两位小数”等可理解提示；不扣款、数据不变",
+      "bug_id": "BUG-CZH-REPAY-002",
+      "status": "不通过",
+      "actual": "输入为正数 0.004，实际被四舍五入为 0.00 后提示“还款金额必须大于 0”（确认框“确认从还款账户扣款 0.004 元？”），提示与用户输入的正数金额矛盾，未提示金额精度错误；DB 已还 201.11、余额 25598.89",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-011_输入0.004提示.png"
+      ],
+      "notes": [
+        "确认框=确认从还款账户扣款 0.004 元？；提示=还款金额必须大于 0；DB已还=201.11，余额=25598.89"
+      ],
+      "duration_s": 3.09,
+      "conclusion": "不通过（缺陷 BUG-CZH-REPAY-002）",
+      "assertion": "输入为正数 0.004，实际被四舍五入为 0.00 后提示“还款金额必须大于 0”（确认框“确认从还款账户扣款 0.004 元？”），提示与用户输入的正数金额矛盾，未提示金额精度错误；DB 已还 201.11、余额 25598.89"
+    },
+    {
+      "id": "TC-CZH-REPAY-012",
+      "module": "还款",
+      "submodule": "全额还款",
+      "title": "全额还款后贷款结清且账户扣款正确",
+      "priority": "高",
+      "method": "边界值（等于剩余应还）",
+      "precondition": "客户 lina 登录；贷款 2（LN20240705084500002002）状态=1、应还总额 20172.50、已还 0.00、剩余 20172.50；放款账户 3 余额 28600.50",
+      "steps": "1. 退出当前用户并登录 lina；2. 进入贷款服务；3. 在贷款 2 输入 20172.50 并确认还款；4. 查看刷新后的贷款状态、账户余额与流水",
+      "expected": "提示“还款成功”；贷款状态变为“已结清”，剩余应还 0.00、已还 20,172.50，还款入口消失；账户 3 余额 8,428.00；新增 LOAN_REPAY 流水 20,172.50、交易后余额 8,428.00",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "提示“还款成功”；状态“已结清”、剩余 0.00、已还 20,172.50；账户余额 8,428.00；新增流水 20,172.50/8,428.00",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-012_全额还款结清.png"
+      ],
+      "notes": [
+        "确认框=确认从还款账户扣款 20172.50 元？；提示=还款成功；DB status=3、repaid=20172.50、余额=8428.00；流水=['LOAN_REPAY', '20172.50', '8428.00']"
+      ],
+      "duration_s": 5.12,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-REPAY-013",
+      "module": "还款",
+      "submodule": "状态约束",
+      "title": "已结清贷款不再提供还款入口",
+      "priority": "中",
+      "method": "状态迁移",
+      "precondition": "前序 TC-CZH-REPAY-012 已使 lina 贷款 2 结清（status=3）",
+      "steps": "1. lina 登录并进入贷款服务；2. 查看贷款 2 卡片",
+      "expected": "贷款 2 状态“已结清”，卡片内不显示还款金额输入框与“立即还款”按钮",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "状态“已结清”，页面无还款输入框与“立即还款”按钮",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-013_已结清无还款入口.png"
+      ],
+      "notes": [
+        "状态=已结清，has_input=False，has_button=False"
+      ],
+      "duration_s": 2.99,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-REPAY-014",
+      "module": "还款",
+      "submodule": "访问控制",
+      "title": "未登录访问贷款页面与调用还款接口被拦截",
+      "priority": "高",
+      "method": "安全/权限",
+      "precondition": "无登录会话；系统存在贷款 1",
+      "steps": "1. 直接访问 /bank/loan/list；2. 在未登录页面用前端 fetch 调用 POST /bank/loan/repay（loanId=1&amount=1）",
+      "expected": "页面请求被重定向到登录页并携带 redirect 参数；Ajax 还款接口返回 code=401“登录已过期，请重新登录”，不产生还款",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "访问 /loan/list 重定向至 http://127.0.0.1:8080/bank/login?redirect=%2Floan%2Flist；未登录 POST /loan/repay 返回 {'code': 401, 'data': None, 'message': '登录已过期，请重新登录'}，已还 201.11 不变",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-014_未登录重定向登录页.png"
+      ],
+      "notes": [
+        "重定向=http://127.0.0.1:8080/bank/login?redirect=%2Floan%2Flist；Ajax响应={'code': 401, 'data': None, 'message': '登录已过期，请重新登录'}；DB已还=201.11"
+      ],
+      "duration_s": 2.48,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-REPAY-015",
+      "module": "还款",
+      "submodule": "连续还款/数据准备",
+      "title": "连续两笔 0.01 元还款均成功且数据累计正确",
+      "priority": "中",
+      "method": "场景法",
+      "precondition": "zhangwei 登录；贷款 1 已还 201.11、剩余 51,723.89、状态还款中；账户 1 余额 25,598.89",
+      "steps": "1. 进入贷款服务，输入 0.01 并确认还款；2. 等待刷新后再次输入 0.01 并确认还款；3. 核对累计结果",
+      "expected": "两笔均提示“还款成功”；累计已还 201.13、剩余 51,723.87；账户 1 余额 25,598.87；新增 2 条 LOAN_REPAY 流水各 0.01",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "两笔均“还款成功”；累计已还 201.13、剩余 51,723.87；余额 25,598.87；最近两笔流水均为 LOAN_REPAY 0.01（交易后余额 25598.88→25598.87）",
+      "screenshots": [
+        "results/screenshots/TC-CZH-REPAY-015_两笔0.01还款后.png"
+      ],
+      "notes": [
+        "两次提示=还款成功/还款成功；页面已还=201.13，剩余=51723.87；DB余额=25598.87；最近两笔=[['0.01', '25598.87'], ['0.01', '25598.88']]；LOAN_REPAY总数=6"
+      ],
+      "duration_s": 6.06,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-TXN-001",
+      "module": "交易流水查询",
+      "submodule": "默认列表",
+      "title": "默认加载本人全部交易明细并按时间倒序展示",
+      "priority": "高",
+      "method": "场景法/有效等价类",
+      "precondition": "zhangwei 登录；完成前序 5 笔还款后，本人账户 1、2 下共有 10 笔交易（基线 5 笔 + 新增 5 笔 LOAN_REPAY）",
+      "steps": "1. 点击导航“交易明细”或访问 /bank/txn/list；2. 查看总笔数、首行记录、排序",
+      "expected": "标题显示“共 10 笔交易”，列表 10 行；首行为最新一笔贷款还款（-0.01、交易后余额 25,598.87），按交易时间/流水 ID 倒序",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "共 10 笔（与 DB 一致）；首行：2026-12-20 22:10:52｜贷款还款｜-0.01｜交易后余额 25,598.87",
+      "screenshots": [
+        "results/screenshots/TC-CZH-TXN-001_默认交易明细.png"
+      ],
+      "notes": [
+        "页面总数=10，DB总数=10，首行=['2026-12-20 22:10:52', 'TN20261220221052126294', '6222020000000001', '贷款还款', '-0.01', '25,598.87', '贷款还款 LN20240701093000001001']"
+      ],
+      "duration_s": 3.77,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-TXN-002",
+      "module": "交易流水查询",
+      "submodule": "账户筛选",
+      "title": "按储蓄账户筛选只显示该账户流水",
+      "priority": "高",
+      "method": "有效等价类",
+      "precondition": "zhangwei 登录；账户 2（6222020000000002，储蓄账户）基线流水若干",
+      "steps": "1. 进入交易明细；2. 账户下拉选择 6222020000000002（储蓄账户）；3. 点击查询；4. 查看总笔数与所有行账号",
+      "expected": "仅显示账户 2 的流水，总笔数与数据库该账户记录数一致，所有行账号列均为 6222020000000002",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "共 1 笔，全部账号为 6222020000000002（与 DB 该账户 1 笔一致）",
+      "screenshots": [
+        "results/screenshots/TC-CZH-TXN-002_按储蓄账户筛选.png"
+      ],
+      "notes": [
+        "页面总数=1，DB账户2流水数=1，账号列全部为6222020000000002"
+      ],
+      "duration_s": 3.75,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-TXN-003",
+      "module": "交易流水查询",
+      "submodule": "类型筛选",
+      "title": "按贷款还款类型筛选只显示 LOAN_REPAY 流水",
+      "priority": "高",
+      "method": "有效等价类",
+      "precondition": "zhangwei 登录；前序共产生 5 笔本人 LOAN_REPAY 流水（100.00、0.55、100.56、0.01、0.01）",
+      "steps": "1. 进入交易明细；2. 类型下拉选择“贷款还款”；3. 点击查询；4. 查看笔数、类型列与金额方向",
+      "expected": "共 5 笔；每行类型列为“贷款还款”，金额均带负号（-）表示支出，交易后余额与还款结果一致",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "共 5 笔，全部为“贷款还款”且金额带负号；金额：-0.01, -0.01, -100.56, -0.55, -100.00",
+      "screenshots": [
+        "results/screenshots/TC-CZH-TXN-003_按贷款还款类型筛选.png"
+      ],
+      "notes": [
+        "页面总数=5，DB=5，金额集合=['-0.01', '-0.01', '-0.55', '-100.00', '-100.56']"
+      ],
+      "duration_s": 3.82,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-TXN-004",
+      "module": "交易流水查询",
+      "submodule": "日期筛选",
+      "title": "按当天日期范围筛选返回当日全部还款流水",
+      "priority": "高",
+      "method": "边界值（起止同一天）",
+      "precondition": "zhangwei 登录；当日（测试执行日）产生 5 笔 LOAN_REPAY 流水，历史基线流水均早于当日",
+      "steps": "1. 进入交易明细；2. 开始日期与结束日期均选择当天；3. 点击查询；4. 查看笔数与每行交易日期",
+      "expected": "共 5 笔；每行交易时间均为当天日期；金额为当日 5 笔还款（-100.00、-0.55、-100.56、-0.01、-0.01）",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "日期 2026-12-20~2026-12-20 共 5 笔，全部交易时间均为 2026-12-20，与 DB 一致",
+      "screenshots": [
+        "results/screenshots/TC-CZH-TXN-004_按当天日期筛选.png"
+      ],
+      "notes": [
+        "筛选日期=2026-12-20~2026-12-20；页面总数=5，DB=5；行日期均以2026-12-20开头"
+      ],
+      "duration_s": 3.54,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-TXN-005",
+      "module": "交易流水查询",
+      "submodule": "组合筛选",
+      "title": "账户+类型+日期组合筛选结果准确",
+      "priority": "中",
+      "method": "场景法/判定表",
+      "precondition": "zhangwei 登录；账户 1（6222020000000001）当日有 5 笔 LOAN_REPAY 流水",
+      "steps": "1. 进入交易明细；2. 账户选择 6222020000000001，类型选择“贷款还款”，起止日期均为当天；3. 点击查询",
+      "expected": "共 5 笔；全部账号为 6222020000000001、类型“贷款还款”、交易日期为当天",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "共 5 笔；账号=6222020000000001、类型=贷款还款、日期=2026-12-20 全部满足；金额 -0.01, -0.01, -100.56, -0.55, -100.00",
+      "screenshots": [
+        "results/screenshots/TC-CZH-TXN-005_组合筛选.png"
+      ],
+      "notes": [
+        "页面总数=5，金额列表=['-0.01', '-0.01', '-100.56', '-0.55', '-100.00']"
+      ],
+      "duration_s": 3.37,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-TXN-006",
+      "module": "交易流水查询",
+      "submodule": "无匹配结果",
+      "title": "无匹配日期范围显示空列表提示",
+      "priority": "中",
+      "method": "无效/边界",
+      "precondition": "zhangwei 登录；本人无 2020 年交易记录",
+      "steps": "1. 进入交易明细；2. 开始日期 2020-01-01、结束日期 2020-12-31；3. 点击查询",
+      "expected": "显示“共 0 笔交易”，表格区显示“没有符合条件的交易记录”",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "共 0 笔交易，表格显示“没有符合条件的交易记录”，无数据行",
+      "screenshots": [
+        "results/screenshots/TC-CZH-TXN-006_无匹配结果.png"
+      ],
+      "notes": [],
+      "duration_s": 3.93,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-TXN-007",
+      "module": "交易流水查询",
+      "submodule": "日期校验",
+      "title": "开始日期晚于结束日期应给出非法区间提示（缺陷验证）",
+      "priority": "中",
+      "method": "边界值/错误推测",
+      "precondition": "zhangwei 登录；本人存在当日 5 笔与历史交易记录",
+      "steps": "1. 进入交易明细；2. 开始日期填写 2026-12-31，结束日期填写 2026-01-01（开始晚于结束）；3. 点击查询",
+      "expected": "系统识别日期区间非法并给出明确提示（如“开始日期不能晚于结束日期”），不将其当作正常空结果",
+      "bug_id": "BUG-CZH-TXN-002",
+      "status": "不通过",
+      "actual": "开始日期 2026-12-31 晚于结束日期 2026-01-01，页面未给出任何日期区间非法提示，仅显示“共 0 笔交易”与“没有符合条件的交易记录”（与正常无数据结果无法区分）",
+      "screenshots": [
+        "results/screenshots/TC-CZH-TXN-007_开始日期晚于结束日期.png"
+      ],
+      "notes": [
+        "页面总数=0，placeholder=True，页面文本节选=东部银行 EASTERN BANK 我的首页 账户管理 转账汇款 交易明细 贷款服务 个人中心 张伟 退出 交易明细 共 0 笔交易 全部账户 6222020000000001（活期一本通） 6222020000000002（储蓄账户） 全部类型 现金存款 现金取款 转账转出 转账转入 开户存入 贷款放款 贷款还款 查询 重置 交易时间 流水号 账号 类型 金额（元） 交易后余额 备注 没有符合条件的交易记录 东部银行 · 个人网银系统 Copyright © 2026 EA"
+      ],
+      "duration_s": 3.19,
+      "conclusion": "不通过（缺陷 BUG-CZH-TXN-002）",
+      "assertion": "开始日期 2026-12-31 晚于结束日期 2026-01-01，页面未给出任何日期区间非法提示，仅显示“共 0 笔交易”与“没有符合条件的交易记录”（与正常无数据结果无法区分）"
+    },
+    {
+      "id": "TC-CZH-TXN-008",
+      "module": "交易流水查询",
+      "submodule": "参数校验",
+      "title": "非法日期参数 startDate=abc 不应返回系统异常页（缺陷验证）",
+      "priority": "中",
+      "method": "错误推测/健壮性",
+      "precondition": "zhangwei 已登录",
+      "steps": "1. 登录 zhangwei；2. 浏览器直接访问 /bank/txn/list?startDate=abc；3. 查看页面响应",
+      "expected": "系统应校验日期格式并返回友好提示（如“日期格式不正确”）或忽略非法参数，不应返回系统级错误页",
+      "bug_id": "BUG-CZH-TXN-001",
+      "status": "不通过",
+      "actual": "访问 /txn/list?startDate=abc 未做日期格式校验，直接返回错误页：操作提示 - 东部银行｜⚠️ 系统繁忙，请稍后重试 错误码：500 请求地址：/bank/txn/list 返回我的首页 返回上一页",
+      "screenshots": [
+        "results/screenshots/TC-CZH-TXN-008_startDate=abc系统繁忙.png"
+      ],
+      "notes": [
+        "title=操作提示 - 东部银行；body=⚠️ 系统繁忙，请稍后重试 错误码：500 请求地址：/bank/txn/list 返回我的首页 返回上一页"
+      ],
+      "duration_s": 3.13,
+      "conclusion": "不通过（缺陷 BUG-CZH-TXN-001）",
+      "assertion": "访问 /txn/list?startDate=abc 未做日期格式校验，直接返回错误页：操作提示 - 东部银行｜⚠️ 系统繁忙，请稍后重试 错误码：500 请求地址：/bank/txn/list 返回我的首页 返回上一页"
+    },
+    {
+      "id": "TC-CZH-TXN-009",
+      "module": "交易流水查询",
+      "submodule": "分页边界",
+      "title": "页码越界 pageNum=999 时应回到有效页或提示（缺陷验证）",
+      "priority": "中",
+      "method": "边界值（超出总页数）",
+      "precondition": "zhangwei 登录；本人共 10 笔交易、每页 15 条，仅 1 页",
+      "steps": "1. 登录 zhangwei；2. 访问 /bank/txn/list?pageNum=999；3. 查看标题总笔数、列表内容与分页区域",
+      "expected": "页码超出范围时自动跳转到有效页（第 1 页）或给出页码非法提示；若返回空列表应明确提示页码无效且提供返回入口",
+      "bug_id": "BUG-CZH-TXN-003",
+      "status": "不通过",
+      "actual": "访问 pageNum=999 时页面标题仍为“交易明细 共 10 笔交易”，却显示“没有符合条件的交易记录”且无分页控件（has_pagination=False），与“共 10 笔交易”自相矛盾，用户无法从当前页返回",
+      "screenshots": [
+        "results/screenshots/TC-CZH-TXN-009_pageNum=999页码越界.png"
+      ],
+      "notes": [
+        "title=交易明细 共 10 笔交易；rows=0；placeholder=True；has_pagination=False"
+      ],
+      "duration_s": 3.48,
+      "conclusion": "不通过（缺陷 BUG-CZH-TXN-003）",
+      "assertion": "访问 pageNum=999 时页面标题仍为“交易明细 共 10 笔交易”，却显示“没有符合条件的交易记录”且无分页控件（has_pagination=False），与“共 10 笔交易”自相矛盾，用户无法从当前页返回"
+    },
+    {
+      "id": "TC-CZH-TXN-010",
+      "module": "交易流水查询",
+      "submodule": "重置筛选",
+      "title": "点击重置恢复全部交易明细",
+      "priority": "中",
+      "method": "场景法",
+      "precondition": "zhangwei 登录；当前处于组合筛选结果页（5 笔）",
+      "steps": "1. 在交易明细页设置账户/类型/日期筛选并查询；2. 点击筛选栏“重置”链接；3. 查看 URL、筛选控件与列表",
+      "expected": "跳转回 /bank/txn/list；筛选控件恢复默认（全部账户/全部类型/日期为空）；列表恢复共 10 笔交易",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "重置后恢复共 10 笔交易；筛选控件为“全部账户”/“全部类型”，日期为空",
+      "screenshots": [
+        "results/screenshots/TC-CZH-TXN-010_点击重置后.png"
+      ],
+      "notes": [
+        "重置后总数=10；账户=全部账户，类型=全部类型，startDate=''，endDate=''"
+      ],
+      "duration_s": 4.9,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-TXN-011",
+      "module": "交易流水查询",
+      "submodule": "参数校验",
+      "title": "非法页码参数 pageNum=abc 不应返回系统异常页（缺陷验证，同源）",
+      "priority": "中",
+      "method": "错误推测/健壮性",
+      "precondition": "zhangwei 已登录",
+      "steps": "1. 登录 zhangwei；2. 浏览器访问 /bank/txn/list?pageNum=abc；3. 查看响应",
+      "expected": "系统应将无法解析的页码容错为第 1 页或返回友好参数提示，不应返回系统异常错误页",
+      "bug_id": "BUG-CZH-TXN-001",
+      "status": "不通过",
+      "actual": "访问 /txn/list?pageNum=abc 未做类型容错，直接返回错误页：操作提示 - 东部银行｜⚠️ 系统繁忙，请稍后重试 错误码：500 请求地址：/bank/txn/list 返回我的首页 返回上一页",
+      "screenshots": [
+        "results/screenshots/TC-CZH-TXN-011_pageNum=abc系统繁忙.png"
+      ],
+      "notes": [
+        "title=操作提示 - 东部银行；body=⚠️ 系统繁忙，请稍后重试 错误码：500 请求地址：/bank/txn/list 返回我的首页 返回上一页"
+      ],
+      "duration_s": 4.08,
+      "conclusion": "不通过（缺陷 BUG-CZH-TXN-001）",
+      "assertion": "访问 /txn/list?pageNum=abc 未做类型容错，直接返回错误页：操作提示 - 东部银行｜⚠️ 系统繁忙，请稍后重试 错误码：500 请求地址：/bank/txn/list 返回我的首页 返回上一页"
+    },
+    {
+      "id": "TC-CZH-ADMIN-TXN-001",
+      "module": "交易流水查询（管理端）",
+      "submodule": "访问控制",
+      "title": "未登录访问管理端交易流水被重定向登录页",
+      "priority": "中",
+      "method": "安全/权限",
+      "precondition": "无后台登录会话",
+      "steps": "1. 直接访问 /bank/admin/txn/list；2. 查看跳转地址与页面标题",
+      "expected": "被重定向至管理端登录页（/bank/admin/login），不泄露流水数据",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "重定向至 http://127.0.0.1:8080/bank/admin/login（柜台业务管理登录 - 东部银行），未展示流水数据",
+      "screenshots": [
+        "results/screenshots/TC-CZH-ADMIN-TXN-001_未登录管理端重定向.png"
+      ],
+      "notes": [
+        "重定向URL=http://127.0.0.1:8080/bank/admin/login；title=柜台业务管理登录 - 东部银行"
+      ],
+      "duration_s": 2.72,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-ADMIN-TXN-002",
+      "module": "交易流水查询（管理端）",
+      "submodule": "默认列表/分页",
+      "title": "管理端全行流水分页展示正确",
+      "priority": "高",
+      "method": "边界值（跨页）",
+      "precondition": "admin 登录；全行共 17 笔交易（基线 11 笔 + 前序 6 笔还款），每页 15 条，共 2 页",
+      "steps": "1. 登录 admin；2. 进入“交易流水”；3. 查看第 1 页总笔数与行数；4. 点击“下一页”；5. 查看第 2 页行数与内容",
+      "expected": "第 1 页显示“共 17 笔”且 15 行；点击下一页后第 2 页显示 2 行（共 17 笔），分页切换正确",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "第 1 页共 17 笔显示 15 行；下一页第 2 页显示 2 行（共 17 笔），与 DB 17 笔一致",
+      "screenshots": [
+        "results/screenshots/TC-CZH-ADMIN-TXN-002_管理端第1页.png",
+        "results/screenshots/TC-CZH-ADMIN-TXN-002_管理端第2页.png"
+      ],
+      "notes": [
+        "DB总数=17；第1页=17笔/15行；第2页=17笔/2行"
+      ],
+      "duration_s": 4.76,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-ADMIN-TXN-003",
+      "module": "交易流水查询（管理端）",
+      "submodule": "关键字查询",
+      "title": "按流水号精确关键字查询返回唯一记录",
+      "priority": "高",
+      "method": "有效等价类",
+      "precondition": "admin 登录；全行共 17 笔交易",
+      "steps": "1. 进入管理端交易流水；2. 在关键字输入框输入最新一笔还款流水的流水号；3. 点击查询；4. 查看总笔数与结果行",
+      "expected": "共 1 笔；结果行流水号与查询关键字完全一致，类型“贷款还款”、客户为流水归属客户、交易后余额与数据库一致",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "共 1 笔：流水号 TN20261220221052126294｜张伟｜贷款还款｜-0.01｜交易后余额 25,598.87",
+      "screenshots": [
+        "results/screenshots/TC-CZH-ADMIN-TXN-003_按流水号查询.png"
+      ],
+      "notes": [
+        "关键字=TN20261220221052126294；结果=['2026-12-20 22:10:52', 'TN20261220221052126294', '6222020000000001', '张伟', '贷款还款', '-0.01', '25,598.87', '网银', '贷款还款 LN20240701093000001001']"
+      ],
+      "duration_s": 4.06,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-ADMIN-TXN-004",
+      "module": "交易流水查询（管理端）",
+      "submodule": "组合筛选",
+      "title": "管理端按类型+当天日期组合筛选结果准确",
+      "priority": "中",
+      "method": "场景法/判定表",
+      "precondition": "admin 登录；当天共 6 笔 LOAN_REPAY（zhangwei 5 笔 + lina 1 笔）",
+      "steps": "1. 进入管理端交易流水；2. 类型选择“贷款还款”，起止日期均选当天；3. 点击查询；4. 查看笔数、类型、日期、客户",
+      "expected": "共 6 笔；全部类型为“贷款还款”、交易时间为当天，客户包含张伟（5 笔）与李娜（1 笔）",
+      "bug_id": null,
+      "status": "通过",
+      "actual": "共 6 笔，全部为当天“贷款还款”；客户分布：张伟, 李娜",
+      "screenshots": [
+        "results/screenshots/TC-CZH-ADMIN-TXN-004_类型+日期组合筛选.png"
+      ],
+      "notes": [
+        "页面总数=6，DB=6，客户集合=['张伟', '李娜']"
+      ],
+      "duration_s": 4.95,
+      "conclusion": "通过"
+    },
+    {
+      "id": "TC-CZH-ADMIN-TXN-005",
+      "module": "交易流水查询（管理端）",
+      "submodule": "关键字查询",
+      "title": "关键字为 % 时不应匹配全部流水（缺陷验证）",
+      "priority": "中",
+      "method": "错误推测/边界",
+      "precondition": "admin 登录；全行共 17 笔交易，无任何流水号/账号/备注字面包含字符 %",
+      "steps": "1. 进入管理端交易流水；2. 关键字输入 %；3. 点击查询；4. 查看总笔数与结果",
+      "expected": "关键字 % 应按普通字符进行字面匹配，返回 0 笔并提示“没有符合条件的流水”",
+      "bug_id": "BUG-CZH-ADMIN-TXN-001",
+      "status": "不通过",
+      "actual": "关键字输入 % 应按字面匹配返回 0 笔，实际被当作 SQL LIKE 通配符返回全部 17 笔流水（15 行），查询结果严重失真",
+      "screenshots": [
+        "results/screenshots/TC-CZH-ADMIN-TXN-005_关键字百分号返回全部.png"
+      ],
+      "notes": [
+        "keyword=%：页面总数=17，行数=15，head=全行交易流水（共 17 笔）"
+      ],
+      "duration_s": 5.01,
+      "conclusion": "不通过（缺陷 BUG-CZH-ADMIN-TXN-001）",
+      "assertion": "关键字输入 % 应按字面匹配返回 0 笔，实际被当作 SQL LIKE 通配符返回全部 17 笔流水（15 行），查询结果严重失真"
+    },
+    {
+      "id": "TC-CZH-ADMIN-TXN-006",
+      "module": "交易流水查询（管理端）",
+      "submodule": "输入输出安全",
+      "title": "管理端关键字回显未转义导致反射型 XSS（缺陷验证）",
+      "priority": "高",
+      "method": "安全测试/错误推测",
+      "precondition": "admin 登录；管理端交易流水页关键字输入框回显查询参数 keyword",
+      "steps": "1. 登录 admin；2. 访问 /bank/admin/txn/list?keyword=%22%3E%3Cscript%3Edocument.title%3D%27XSS-CZH%27%3C%2Fscript%3E；3. 观察页面标题与源码",
+      "expected": "页面应对 keyword 进行 HTML 属性上下文转义（输出 &quot; &lt; &gt; 等实体），注入脚本不得执行，页面标题保持为管理后台标题",
+      "bug_id": "BUG-CZH-ADMIN-TXN-002",
+      "status": "不通过",
+      "actual": "访问管理端交易流水关键字参数后页面标题被改为“XSS-CZH”，注入的 <script> 已执行，input 回显片段：<input type=\"text\" name=\"keyword\" value=\"\">",
+      "screenshots": [
+        "results/screenshots/TC-CZH-ADMIN-TXN-006_关键字XSS执行后.png"
+      ],
+      "notes": [
+        "请求URL=http://127.0.0.1:8080/bank/admin/txn/list?keyword=%22%3E%3Cscript%3Edocument.title%3D%27XSS-CZH%27%3C/script%3E；document.title=XSS-CZH；回显 input 片段=<input type=\"text\" name=\"keyword\" value=\"\">"
+      ],
+      "duration_s": 4.3,
+      "conclusion": "不通过（缺陷 BUG-CZH-ADMIN-TXN-002）",
+      "assertion": "访问管理端交易流水关键字参数后页面标题被改为“XSS-CZH”，注入的 <script> 已执行，input 回显片段：<input type=\"text\" name=\"keyword\" value=\"\">"
+    }
+  ]
+}

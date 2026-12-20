@@ -1,0 +1,7 @@
+用例编号: TC-CZH-ADMIN-TXN-006
+缺陷编号: BUG-CZH-ADMIN-TXN-002
+用例标题: 管理端关键字回显未转义导致反射型 XSS（缺陷验证）
+期望结果: 页面应对 keyword 进行 HTML 属性上下文转义（输出 &quot; &lt; &gt; 等实体），注入脚本不得执行，页面标题保持为管理后台标题
+实际结果: 访问管理端交易流水关键字参数后页面标题被改为“XSS-CZH”，注入的 <script> 已执行，input 回显片段：<input type="text" name="keyword" value="">
+补充记录:
+  - 请求URL=http://127.0.0.1:8080/bank/admin/txn/list?keyword=%22%3E%3Cscript%3Edocument.title%3D%27XSS-CZH%27%3C/script%3E；document.title=XSS-CZH；回显 input 片段=<input type="text" name="keyword" value="">

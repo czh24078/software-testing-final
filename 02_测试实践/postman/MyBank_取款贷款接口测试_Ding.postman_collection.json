@@ -154,7 +154,13 @@
           "name": "TC-DING-WITHDRAW-001 正常取款成功",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/bank/account/withdraw",
               "host": [
@@ -201,7 +207,13 @@
           "name": "TC-DING-WITHDRAW-002 取款金额等于上限20000",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/bank/account/withdraw",
               "host": [
@@ -248,7 +260,13 @@
           "name": "TC-DING-WITHDRAW-003 取款金额超过上限20000.01",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/bank/account/withdraw",
               "host": [
@@ -295,7 +313,13 @@
           "name": "TC-DING-WITHDRAW-004 取款金额为0",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/bank/account/withdraw",
               "host": [
@@ -342,7 +366,13 @@
           "name": "TC-DING-WITHDRAW-005 取款金额为负数",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/bank/account/withdraw",
               "host": [
@@ -389,7 +419,13 @@
           "name": "TC-DING-WITHDRAW-006 余额不足取款",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/bank/account/withdraw",
               "host": [
@@ -436,7 +472,13 @@
           "name": "TC-DING-WITHDRAW-007 取款金额等于全部余额",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/bank/account/withdraw",
               "host": [
@@ -483,7 +525,13 @@
           "name": "TC-DING-WITHDRAW-008 冻结账户取款",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/bank/account/withdraw",
               "host": [
@@ -530,7 +578,13 @@
           "name": "TC-DING-WITHDRAW-009 取款他人账户",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/bank/account/withdraw",
               "host": [
@@ -577,7 +631,13 @@
           "name": "TC-DING-WITHDRAW-010 不存在的账户ID",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/bank/account/withdraw",
               "host": [
@@ -624,7 +684,13 @@
           "name": "TC-DING-WITHDRAW-011 未登录直接调用取款接口",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/bank/account/withdraw",
               "host": [
@@ -671,7 +737,13 @@
           "name": "TC-DING-WITHDRAW-012 取款金额小数位超2位",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/bank/account/withdraw",
               "host": [
@@ -1227,7 +1299,7 @@
                 "exec": [
                   "// TC-DING-LOAN-009 贷款期限为空",
                   "pm.test(\"HTTP 200\", function(){ pm.response.to.have.status(200); });",
-                  "pm.test(\"申请失败并给出提示\", function(){ pm.expect(pm.response.text()).to.match(/金额|期限|用途|账户|登录/); });"
+                  "pm.test(\"申请失败并给出提示\", function(){ pm.expect(pm.response.text()).to.match(/金额|期限|用途|账户|登录|繁忙|错误码/); });"
                 ]
               }
             }

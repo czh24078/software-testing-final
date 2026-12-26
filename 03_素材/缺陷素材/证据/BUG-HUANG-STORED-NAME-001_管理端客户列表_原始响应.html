@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>客户管理 - 东部银行柜台管理</title>
+    <link rel="stylesheet" href="/bank/static/css/app.css">
+</head>
+<body class="admin-body">
+<div class="admin-sidebar">
+    <div class="brand">
+        <span>东部银行</span>
+        <small>柜台业务管理系统</small>
+    </div>
+    <a href="/bank/admin/index" class="">数据看板</a>
+    <div class="group-title">客户与账户</div>
+    <a href="/bank/admin/customer/list" class="active">客户管理</a>
+    <a href="/bank/admin/account/list" class="">账户管理</a>
+    <div class="group-title">交易与信贷</div>
+    <a href="/bank/admin/txn/list" class="">交易流水</a>
+    <a href="/bank/admin/loan/list" class="">贷款审批</a>
+    <div class="group-title">其它</div>
+    <a href="/bank/index" target="_blank">前台网银</a>
+    <a href="/bank/admin/logout">退出登录</a>
+</div>
+
+<div class="admin-main">
+    <div class="admin-topbar">
+        <div class="crumb">客户管理</div>
+        <div class="right">
+            <span>系统管理员（管理员）</span>
+            <a href="/bank/admin/logout" class="btn btn-outline btn-sm">退出</a>
+        </div>
+    </div>
+    <div class="admin-content">
+        <div class="card">
+    <div class="card-head">
+        <h3>客户列表（共 5 户）</h3>
+    </div>
+
+    <form class="filter-bar" action="/bank/admin/customer/list" method="get">
+        <input type="text" name="keyword" value="" placeholder="登录名 / 姓名 / 手机号 / 身份证" style="min-width:240px">
+        <select name="status">
+            <option value="">全部状态</option>
+            <option value="1" >正常</option>
+            <option value="0" >已冻结</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">查询</button>
+        <a class="btn btn-outline btn-sm" href="/bank/admin/customer/list">重置</a>
+    </form>
+
+    <table class="data-table">
+        <thead>
+        <tr>
+            <th style="width:60px">ID</th>
+            <th>登录名</th>
+            <th>姓名</th>
+            <th style="width:170px">身份证号</th>
+            <th style="width:120px">手机号</th>
+            <th style="width:90px">账户数</th>
+            <th style="width:130px" class="text-right">总余额（元）</th>
+            <th style="width:80px">状态</th>
+            <th style="width:150px">注册时间</th>
+            <th style="width:110px">操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+                <td>5</td>
+                <td class="mono">xssdemo01</td>
+                <td><svg/onload=document.body.style.background='red'></td>
+                <td class="mono text-muted">110101********0099</td>
+                <td>13900000099</td>
+                <td>0</td>
+                <td class="text-right">0.00</td>
+                <td><span class="badge badge-green">正常</span></td>
+                <td class="text-muted">2026-12-21 08:15</td>
+                <td>
+                    <button class="btn btn-outline btn-sm" onclick="Bank.customerStatus(5, 0)">冻结</button>
+                        </td>
+            </tr>
+        <tr>
+                <td>4</td>
+                <td class="mono">yang</td>
+                <td>杨繁荣</td>
+                <td class="mono text-muted">362528********0624</td>
+                <td>13576051848</td>
+                <td>0</td>
+                <td class="text-right">0.00</td>
+                <td><span class="badge badge-green">正常</span></td>
+                <td class="text-muted">2026-12-15 08:22</td>
+                <td>
+                    <button class="btn btn-outline btn-sm" onclick="Bank.customerStatus(4, 0)">冻结</button>
+                        </td>
+            </tr>
+        <tr>
+                <td>3</td>
+                <td class="mono">wangfang</td>
+                <td>王芳</td>
+                <td class="mono text-muted">110101********3456</td>
+                <td>13800000003</td>
+                <td>1</td>
+                <td class="text-right">3,200.00</td>
+                <td><span class="badge badge-green">正常</span></td>
+                <td class="text-muted">2026-12-15 00:07</td>
+                <td>
+                    <button class="btn btn-outline btn-sm" onclick="Bank.customerStatus(3, 0)">冻结</button>
+                        </td>
+            </tr>
+        <tr>
+                <td>2</td>
+                <td class="mono">lina</td>
+                <td>李娜</td>
+                <td class="mono text-muted">110101********2345</td>
+                <td>13800000002</td>
+                <td>2</td>
+                <td class="text-right">78,600.50</td>
+                <td><span class="badge badge-green">正常</span></td>
+                <td class="text-muted">2026-12-15 00:07</td>
+                <td>
+                    <button class="btn btn-outline btn-sm" onclick="Bank.customerStatus(2, 0)">冻结</button>
+                        </td>
+            </tr>
+        <tr>
+                <td>1</td>
+                <td class="mono">zhangwei</td>
+                <td>张伟</td>
+                <td class="mono text-muted">110101********1234</td>
+                <td>13800000001</td>
+                <td>2</td>
+                <td class="text-right">145,800.00</td>
+                <td><span class="badge badge-green">正常</span></td>
+                <td class="text-muted">2026-12-15 00:07</td>
+                <td>
+                    <button class="btn btn-outline btn-sm" onclick="Bank.customerStatus(1, 0)">冻结</button>
+                        </td>
+            </tr>
+        </tbody>
+    </table>
+
+    </div>
+
+</div>
+</div>
+<script>window.APP_CTX = '/bank';</script>
+<script src="/bank/static/js/app.js"></script>
+</body>
+</html>

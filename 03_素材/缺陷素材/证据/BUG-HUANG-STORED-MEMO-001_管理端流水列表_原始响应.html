@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>交易流水 - 东部银行柜台管理</title>
+    <link rel="stylesheet" href="/bank/static/css/app.css">
+</head>
+<body class="admin-body">
+<div class="admin-sidebar">
+    <div class="brand">
+        <span>东部银行</span>
+        <small>柜台业务管理系统</small>
+    </div>
+    <a href="/bank/admin/index" class="">数据看板</a>
+    <div class="group-title">客户与账户</div>
+    <a href="/bank/admin/customer/list" class="">客户管理</a>
+    <a href="/bank/admin/account/list" class="">账户管理</a>
+    <div class="group-title">交易与信贷</div>
+    <a href="/bank/admin/txn/list" class="active">交易流水</a>
+    <a href="/bank/admin/loan/list" class="">贷款审批</a>
+    <div class="group-title">其它</div>
+    <a href="/bank/index" target="_blank">前台网银</a>
+    <a href="/bank/admin/logout">退出登录</a>
+</div>
+
+<div class="admin-main">
+    <div class="admin-topbar">
+        <div class="crumb">交易流水</div>
+        <div class="right">
+            <span>系统管理员（管理员）</span>
+            <a href="/bank/admin/logout" class="btn btn-outline btn-sm">退出</a>
+        </div>
+    </div>
+    <div class="admin-content">
+        <div class="card">
+    <div class="card-head">
+        <h3>全行交易流水（共 13 笔）</h3>
+    </div>
+
+    <form class="filter-bar" action="/bank/admin/txn/list" method="get">
+        <input type="text" name="keyword" value="" placeholder="流水号 / 账号 / 备注" style="min-width:220px">
+        <select name="txnType">
+            <option value="">全部类型</option>
+            <option value="OPEN_DEPOSIT" >开户存入</option>
+            <option value="DEPOSIT" >现金存款</option>
+            <option value="WITHDRAW" >现金取款</option>
+            <option value="TRANSFER_OUT" >转账转出</option>
+            <option value="TRANSFER_IN" >转账转入</option>
+            <option value="LOAN_DISBURSE" >贷款放款</option>
+            <option value="LOAN_REPAY" >贷款还款</option>
+        </select>
+        <input type="date" name="startDate" value="">
+        <input type="date" name="endDate" value="">
+        <button type="submit" class="btn btn-primary btn-sm">查询</button>
+        <a class="btn btn-outline btn-sm" href="/bank/admin/txn/list">重置</a>
+    </form>
+
+    <table class="data-table">
+        <thead>
+        <tr>
+            <th style="width:150px">交易时间</th>
+            <th style="width:170px">流水号</th>
+            <th style="width:150px">账号</th>
+            <th style="width:100px">客户</th>
+            <th style="width:100px">类型</th>
+            <th style="width:110px" class="text-right">金额（元）</th>
+            <th style="width:120px" class="text-right">交易后余额</th>
+            <th style="width:70px">渠道</th>
+            <th>备注</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+                <td class="text-muted">2026-12-21 08:15:40</td>
+                <td class="mono" style="font-size:12px">TN20261221081540281988</td>
+                <td class="mono">6222020000000002</td>
+                <td>张伟</td>
+                <td>转账转入</td>
+                <td class="text-right text-green">
+                    +0.01</td>
+                <td class="text-right">120,000.01</td>
+                <td>网银</td>
+                <td class="text-muted"><img src=x onerror="alert('MEMO-XSS');document.body.style.background='red'"></td>
+            </tr>
+        <tr>
+                <td class="text-muted">2026-12-21 08:15:40</td>
+                <td class="mono" style="font-size:12px">TN20261221081540277394</td>
+                <td class="mono">6222020000000001</td>
+                <td>张伟</td>
+                <td>转账转出</td>
+                <td class="text-right text-red">
+                    -0.01</td>
+                <td class="text-right">25,799.99</td>
+                <td>网银</td>
+                <td class="text-muted"><img src=x onerror="alert('MEMO-XSS');document.body.style.background='red'"></td>
+            </tr>
+        <tr>
+                <td class="text-muted">2026-12-15 00:27:48</td>
+                <td class="mono" style="font-size:12px">TN20261215002748147572</td>
+                <td class="mono">6222020000000003</td>
+                <td>李娜</td>
+                <td>贷款放款</td>
+                <td class="text-right text-green">
+                    +20,000.00</td>
+                <td class="text-right">28,600.50</td>
+                <td>系统</td>
+                <td class="text-muted">贷款放款 LN20240705084500002002</td>
+            </tr>
+        <tr>
+                <td class="text-muted">2024-06-20 10:15:00</td>
+                <td class="mono" style="font-size:12px">TN20240620101500009010</td>
+                <td class="mono">6222020000000002</td>
+                <td>张伟</td>
+                <td>开户存入</td>
+                <td class="text-right text-green">
+                    +120,000.00</td>
+                <td class="text-right">120,000.00</td>
+                <td>柜台</td>
+                <td class="text-muted">储蓄账户开户</td>
+            </tr>
+        <tr>
+                <td class="text-muted">2024-06-18 11:00:00</td>
+                <td class="mono" style="font-size:12px">TN20240618110000008009</td>
+                <td class="mono">6222020000000005</td>
+                <td>李娜</td>
+                <td>开户存入</td>
+                <td class="text-right text-green">
+                    +50,000.00</td>
+                <td class="text-right">50,000.00</td>
+                <td>柜台</td>
+                <td class="text-muted">定期存款存入</td>
+            </tr>
+        <tr>
+                <td class="text-muted">2024-05-08 14:30:00</td>
+                <td class="mono" style="font-size:12px">TN20240508143000007008</td>
+                <td class="mono">6222020000000004</td>
+                <td>王芳</td>
+                <td>开户存入</td>
+                <td class="text-right text-green">
+                    +3,200.00</td>
+                <td class="text-right">3,200.00</td>
+                <td>柜台</td>
+                <td class="text-muted">开户存入</td>
+            </tr>
+        <tr>
+                <td class="text-muted">2024-04-20 11:00:00</td>
+                <td class="mono" style="font-size:12px">TN20240420110000006007</td>
+                <td class="mono">6222020000000003</td>
+                <td>李娜</td>
+                <td>现金取款</td>
+                <td class="text-right text-red">
+                    -1,399.50</td>
+                <td class="text-right">8,600.50</td>
+                <td>网银</td>
+                <td class="text-muted">网银取现</td>
+            </tr>
+        <tr>
+                <td class="text-muted">2024-04-12 10:05:00</td>
+                <td class="mono" style="font-size:12px">TN20240412100500005006</td>
+                <td class="mono">6222020000000003</td>
+                <td>李娜</td>
+                <td>开户存入</td>
+                <td class="text-right text-green">
+                    +10,000.00</td>
+                <td class="text-right">10,000.00</td>
+                <td>柜台</td>
+                <td class="text-muted">开户存入</td>
+            </tr>
+        <tr>
+                <td class="text-muted">2024-03-20 16:12:00</td>
+                <td class="mono" style="font-size:12px">TN20240320161200004005</td>
+                <td class="mono">6222020000000001</td>
+                <td>张伟</td>
+                <td>现金存款</td>
+                <td class="text-right text-green">
+                    +800.00</td>
+                <td class="text-right">25,800.00</td>
+                <td>网银</td>
+                <td class="text-muted">网银转入他行资金</td>
+            </tr>
+        <tr>
+                <td class="text-muted">2024-03-12 14:30:00</td>
+                <td class="mono" style="font-size:12px">TN20240312143000003004</td>
+                <td class="mono">6222020000000003</td>
+                <td>李娜</td>
+                <td>转账转入</td>
+                <td class="text-right text-green">
+                    +5,000.00</td>
+                <td class="text-right">13,600.50</td>
+                <td>网银</td>
+                <td class="text-muted">张伟转入</td>
+            </tr>
+        <tr>
+                <td class="text-muted">2024-03-12 14:30:00</td>
+                <td class="mono" style="font-size:12px">TN20240312143000003003</td>
+                <td class="mono">6222020000000001</td>
+                <td>张伟</td>
+                <td>转账转出</td>
+                <td class="text-right text-red">
+                    -5,000.00</td>
+                <td class="text-right">25,000.00</td>
+                <td>网银</td>
+                <td class="text-muted">转账给李娜</td>
+            </tr>
+        <tr>
+                <td class="text-muted">2024-03-05 10:15:00</td>
+                <td class="mono" style="font-size:12px">TN20240305101500002002</td>
+                <td class="mono">6222020000000001</td>
+                <td>张伟</td>
+                <td>现金存款</td>
+                <td class="text-right text-green">
+                    +20,000.00</td>
+                <td class="text-right">30,000.00</td>
+                <td>柜台</td>
+                <td class="text-muted">现金存款</td>
+            </tr>
+        <tr>
+                <td class="text-muted">2024-03-01 09:20:00</td>
+                <td class="mono" style="font-size:12px">TN20240301092000001001</td>
+                <td class="mono">6222020000000001</td>
+                <td>张伟</td>
+                <td>开户存入</td>
+                <td class="text-right text-green">
+                    +10,000.00</td>
+                <td class="text-right">10,000.00</td>
+                <td>柜台</td>
+                <td class="text-muted">开户存入</td>
+            </tr>
+        </tbody>
+    </table>
+
+    </div>
+
+</div>
+</div>
+<script>window.APP_CTX = '/bank';</script>
+<script src="/bank/static/js/app.js"></script>
+</body>
+</html>

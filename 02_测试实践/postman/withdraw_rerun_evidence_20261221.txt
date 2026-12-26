@@ -1,0 +1,56 @@
+MyBank 取款接口 Collection 重跑证据（失败类用例）
+执行时间: 2026-12-21 19:44:33
+执行环境: 本机 Tomcat(8080) + MySQL, mybank 已部署
+执行配置: 登录用户 zhangwei(009 用 wangfang, 008 用 wangfang); 所有取款请求统一携带请求头 X-Requested-With: XMLHttpRequest
+          (006 为前置条件依赖型用例, 见该条目说明)
+执行方式: curl 按 Collection 请求定义逐条重放; 断言对应 Postman Tests
+登录 POST /bank/login -> HTTP 302 (HTTP 200/302 均为正常登录流程)
+
+说明: 成功类用例 WITHDRAW-001/002/007/012 及缺陷场景 012 会变更数据库余额,
+      本次不重放, 以首次 Postman 实测记录为准(见取款用例表实际结果列与报告 4.3)。
+==============================================================================
+用例: TC-DING-WITHDRAW-003 取款金额超过上限20000.01
+请求: POST /bank/account/withdraw  body: accountId=1&amount=20000.01  X-Requested-With: XMLHttpRequest
+HTTP 状态码: 200
+响应原文: {"code":500,"message":"取款金额不得超过 20000.00 元","data":null,"timestamp":1797853473317,"success":false}
+------------------------------------------------------------------------------
+用例: TC-DING-WITHDRAW-004 取款金额为0
+请求: POST /bank/account/withdraw  body: accountId=1&amount=0  X-Requested-With: XMLHttpRequest
+HTTP 状态码: 200
+响应原文: {"code":500,"message":"取款金额必须大于 0","data":null,"timestamp":1797853473381,"success":false}
+------------------------------------------------------------------------------
+用例: TC-DING-WITHDRAW-005 取款金额为负数
+请求: POST /bank/account/withdraw  body: accountId=1&amount=-100  X-Requested-With: XMLHttpRequest
+HTTP 状态码: 200
+响应原文: {"code":500,"message":"取款金额必须大于 0","data":null,"timestamp":1797853473444,"success":false}
+------------------------------------------------------------------------------
+用例: TC-DING-WITHDRAW-006 余额不足取款
+请求: POST /bank/account/withdraw  body: accountId=3&amount=19000  X-Requested-With: XMLHttpRequest
+说明: 本用例为前置条件依赖型用例, 预置条件为"账户3 余额构造为 18600.50 元"(见取款用例表预置条件列)。
+      本次重放环境未构造该前置(重置后账户3 余额为 28600.50 元, 直接重放会取款成功), 故不重放。
+      以首次 Postman 实测记录为准: 构造余额 18600.50 后由 lina 执行, HTTP 200, 返回 JSON
+      {"code":500,"message":"账户余额不足，当前可用余额 18600.50 元",...}, 断言通过。
+------------------------------------------------------------------------------
+用例: TC-DING-WITHDRAW-008 冻结账户取款
+请求: POST /bank/account/withdraw  body: accountId=4&amount=100  X-Requested-With: XMLHttpRequest
+执行配置: 登录用户 wangfang (账户4 归 wangfang 所有, 状态为冻结)
+HTTP 状态码: 200
+响应原文: {"code":500,"message":"账户【6222020000000004】已冻结，无法交易","data":null,"timestamp":1797854071256,"success":false}
+------------------------------------------------------------------------------
+用例: TC-DING-WITHDRAW-009 取款他人账户
+请求: POST /bank/account/withdraw  body: accountId=1&amount=100  X-Requested-With: XMLHttpRequest
+执行配置: 登录用户 wangfang (账户1 归 zhangwei 所有)
+HTTP 状态码: 200
+响应原文: {"code":500,"message":"无权操作该账户","data":null,"timestamp":1797853502369,"success":false}
+------------------------------------------------------------------------------
+
+用例: TC-DING-WITHDRAW-010 不存在的账户ID
+请求: POST /bank/account/withdraw  body: accountId=999&amount=100  X-Requested-With: XMLHttpRequest
+HTTP 状态码: 200
+响应原文: {"code":500,"message":"账户不存在","data":null,"timestamp":1797853473625,"success":false}
+------------------------------------------------------------------------------
+用例: TC-DING-WITHDRAW-011 未登录直接调用取款接口
+请求: POST /bank/account/withdraw  body: accountId=1&amount=100  X-Requested-With: XMLHttpRequest
+HTTP 状态码: 200
+响应原文: {"code":401,"message":"登录已过期，请重新登录","data":null}
+------------------------------------------------------------------------------

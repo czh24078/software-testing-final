@@ -1,0 +1,133 @@
+黄思愽 登录安全缺陷截图补拍记录（2026-12-21）
+环境：Windows 11；mybank V1.0（GitHub main ca6d5eb 构建）；Tomcat 11.0.2 隔离副本；Oracle JDK 22.0.2；MySQL 8.0.42 临时实例 127.0.0.1:3317；初始 bank.sql；Edge 无头模式；Selenium 4.44.0 + Python 3.12.6
+应用地址：http://127.0.0.1:8080/bank
+说明：XSS载荷通过浏览器提交到原登录接口，服务端返回未转义的用户名并执行注入脚本；WebDriver 捕获到真实 alert，接受弹窗后页面显示脚本写入的红色标记，再保存页面截图。会话固定记录为同一浏览器登录前后 JSESSIONID；截图展示用该登录前会话登录成功后的页面，未修改页面内容。
+
+==============================================================================
+id: BUG-HUANG-LOGIN-001
+kind: reflected_xss
+url: http://127.0.0.1:8080/bank/login
+browser: 159.0.4402.55
+normal_title: 个人网银登录 - 东部银行
+payload: "><script>alert("BUG-HUANG-LOGIN-001");window.addEventListener('load',function(){document.title='BUG-HUANG-LOGIN-001';document.body.setAttribute('style','background:#ffffff');document.body.innerHTML='<div style="padding:48px;font-family:Arial,sans-serif;color:#b00020"><h1>BUG-HUANG-LOGIN-001</h1><p>Reflected script executed via the customer login username field.</p></div>';});</script><input value="
+alert_text: BUG-HUANG-LOGIN-001
+after_title: BUG-HUANG-LOGIN-001
+body_text: BUG-HUANG-LOGIN-001
+Reflected script executed via the customer login username field.
+screenshot: C:\Users\huang\Desktop\软件测试\期末大作业\software-testing-final-main\03_素材\缺陷素材\截图\BUG-HUANG-LOGIN-001_客户登录反射型XSS执行后.png
+screenshot_saved: True
+screenshot_sha256: ff7762edfaeb20ebc28d6637c4c48ab694e08ad71449200e9799e3e9118f107f
+screenshot_size: [1336, 758]
+result: PASS: script executed; alert observed; DOM marker rendered
+
+==============================================================================
+id: BUG-HUANG-LOGIN-002
+kind: reflected_xss
+url: http://127.0.0.1:8080/bank/admin/login
+browser: 159.0.4402.55
+normal_title: 柜台业务管理登录 - 东部银行
+payload: "><script>alert("BUG-HUANG-LOGIN-002");window.addEventListener('load',function(){document.title='BUG-HUANG-LOGIN-002';document.body.setAttribute('style','background:#ffffff');document.body.innerHTML='<div style="padding:48px;font-family:Arial,sans-serif;color:#b00020"><h1>BUG-HUANG-LOGIN-002</h1><p>Reflected script executed via the admin login username field.</p></div>';});</script><input value="
+alert_text: BUG-HUANG-LOGIN-002
+after_title: BUG-HUANG-LOGIN-002
+body_text: BUG-HUANG-LOGIN-002
+Reflected script executed via the admin login username field.
+screenshot: C:\Users\huang\Desktop\软件测试\期末大作业\software-testing-final-main\03_素材\缺陷素材\截图\BUG-HUANG-LOGIN-002_管理端登录反射型XSS执行后.png
+screenshot_saved: True
+screenshot_sha256: 34d9226c0e23aee641aa53e1173351707a02543cd335c1b2f5a1d8ab56a270a9
+screenshot_size: [1336, 758]
+result: PASS: script executed; alert observed; DOM marker rendered
+
+==============================================================================
+id: BUG-HUANG-LOGIN-003
+kind: session_fixation
+login_url: http://127.0.0.1:8080/bank/login
+browser: 159.0.4402.55
+cookie_before: F77E3BA51B058858653E07EEADF0FD97
+cookie_before_path: /bank
+cookie_after: F77E3BA51B058858653E07EEADF0FD97
+same_jsessionid: True
+after_url: http://127.0.0.1:8080/bank/index
+after_title: 我的首页 - 东部银行个人网银
+after_body_excerpt: 东部银行
+EASTERN BANK
+我的首页
+账户管理
+转账汇款
+交易明细
+贷款服务
+个人中心
+张伟
+退出
+我的总资产（元）
+¥145,800.00
+户主：张伟 · 证件号：110101********1234
+2
+名下账户
+1
+还款中贷款
+51,925.00
+待还金额（元）
+开
+在线开户
+开立活期 / 储蓄账户
+转
+转账汇款
+行内实时到账
+查
+交易明细
+按账户与类型筛选
+贷
+贷款服务
+在线申请与还款
+我的账户
+查看全部 ›
+活期一本通
+screenshot: C:\Users\huang\Desktop\软件测试\期末大作业\software-testing-final-main\03_素材\缺陷素材\截图\BUG-HUANG-LOGIN-003_客户会话固定_旧JSESSIONID登录后.png
+screenshot_saved: True
+screenshot_sha256: c87824dcf831d466a753ab2b3c2885b8ca327e04478562ce7cae9091f9fe214e
+screenshot_size: [1336, 758]
+result: PASS: pre-auth JSESSIONID still authenticated
+
+==============================================================================
+id: BUG-HUANG-LOGIN-004
+kind: session_fixation
+login_url: http://127.0.0.1:8080/bank/admin/login
+browser: 159.0.4402.55
+cookie_before: 2E2A33747FEC84423D82F6A91E912849
+cookie_before_path: /bank
+cookie_after: 2E2A33747FEC84423D82F6A91E912849
+same_jsessionid: True
+after_url: http://127.0.0.1:8080/bank/admin/index
+after_title: 数据看板 - 东部银行柜台管理
+after_body_excerpt: 东部银行
+柜台业务管理系统
+数据看板
+客户与账户
+客户管理
+账户管理
+交易与信贷
+交易流水
+贷款审批
+其它
+前台网银
+退出登录
+数据看板
+系统管理员（管理员）
+退出
+存款余额合计
+¥227,600.50
+贷款余额（未结清）
+¥72,097.50
+客户 / 账户总数
+4户 / 5户
+待审批贷款 / 冻结账户
+0笔 / 1户
+最近交易流水
+今日交易 0 笔 · ¥0.00
+时间 客户 账号 类型 金额
+2026-12-15 00:27:48
+screenshot: C:\Users\huang\Desktop\软件测试\期末大作业\software-testing-final-main\03_素材\缺陷素材\截图\BUG-HUANG-LOGIN-004_管理端会话固定_旧JSESSIONID登录后.png
+screenshot_saved: True
+screenshot_sha256: ff626caac768871f79b5588ade41b44ded0e77e4dd08fe7e0cc2faed25894547
+screenshot_size: [1336, 758]
+result: PASS: pre-auth JSESSIONID still authenticated
